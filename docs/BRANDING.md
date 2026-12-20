@@ -69,9 +69,20 @@ Constraints, enforced by `scripts/test_brand_assets.py`: no script, style, text,
 reference; the only URL is the SVG namespace; `role="img"` with a title and a description.
 
 Owner of the asset: dummJo (DummVinci). The mark was drawn for this repository. `dummJo/dummvinci_logo` holds no logo
-files (its only content is a one-line README, checked 2026-12-20), so there is no wider DummVinci mark to follow.
+files: on 2026-12-20 its only commit was `9a210dc08232c601ebb89989e1956f9871ff4188`, its only file was `README.md`
+(blob `d9b69debfd8d4e8a21ff1dd33c151dc3ddece6fb`, the line `# dummvinci_logo`), and it declared no license. No
+DummVinci monogram or wordmark is therefore bundled or imitated here; a footer logo waits until the owner publishes the
+artwork, with its path, commit and terms of use, in that repository.
 A single look from Jo before the repository goes public is still recommended: no image or trademark search was run.
 
 Rendered check, 2026-12-20: Chrome headless on white and on `#0d1117` at 256, 96 and 32 px. All three parts are
 legible at 96 px; at 32 px the strands thin out but the sleeve silhouette stays clear. The rendering on github.com
 itself, in light and dark themes, has not been checked.
+
+## README art
+
+`assets/art/` holds eight static SVGs used by the README through `<picture>`: `hero`, `architecture`, `flow` and
+`license`, each in a light and a dark variant. Blue denotes the sleeve and terracotta the strands, as in the mark. They
+supplement the README text, which is the readable equivalent on narrow screens, and a full-size link sits beside each
+image. The files contain no script, no remote reference and no raster image. They are template-only: the generator
+lists them by name in `TEMPLATE_ART` and removes them from a new program.

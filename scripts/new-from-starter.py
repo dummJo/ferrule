@@ -34,6 +34,9 @@ RESERVED = {"test", "core", "std", "alloc", "proc-macro", "build", "deps", "exam
 
 SKIP_DIRS = {".git", "target", "__pycache__"}
 TEXT_SUFFIXES = {".toml", ".rs", ".md", ".lock", ".py", ".yml", ".yaml", ".json"}
+# README illustrations of the template (light and dark of each). Listed by name, not by glob: only these eight files
+# are the template's; an unrelated file a fork keeps in assets/ must survive generation.
+TEMPLATE_ART = [f"assets/art/{kind}-{theme}.svg" for kind in ("architecture", "flow", "hero", "license") for theme in ("dark", "light")]
 # Present in the template only; meaningless in a program repository.
 TEMPLATE_ONLY = [
     "scripts/new-from-starter.py",
@@ -47,6 +50,7 @@ TEMPLATE_ONLY = [
     "docs/AUTHENTICITY.md",
     "docs/BRANDING.md",
     "docs/site/index.html",
+    *TEMPLATE_ART,
 ]
 
 CLONE_ATTEMPTS = 6  # a repo created from a template is populated asynchronously
@@ -177,8 +181,11 @@ def rename_tree(root, name, owner, template):
     for rel in TEMPLATE_ONLY:
         gone = root / rel
         gone.unlink(missing_ok=True)
-        if gone.parent != root and gone.parent.is_dir() and not any(gone.parent.iterdir()):
-            gone.parent.rmdir()  # e.g. assets/ once the logo is gone
+    for rel in TEMPLATE_ONLY:
+        folder = (root / rel).parent
+        while folder != root and folder.is_dir() and not any(folder.iterdir()):
+            folder.rmdir()  # e.g. assets/art/, then assets/, once only template files lived there
+            folder = folder.parent
     rules = [(re.compile(rx), rep) for rx, rep in replacements(name, owner, template)]
     edits = {}
     for p in text_files(root):

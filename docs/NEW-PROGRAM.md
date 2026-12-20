@@ -50,7 +50,9 @@ one outside it. `--skip-checks` runs the rename and the guards, but skips Cargo 
 
 Removed from the new repo because they belong to Ferrule: `scripts/new-from-starter.py`,
 `scripts/test_new_from_starter.py`, `docs/NEW-PROGRAM.md`, and Ferrule's branding (`assets/ferrule.svg`,
-`scripts/test_brand_assets.py`, `scripts/test_readme.py`, `docs/BRANDING.md`, `docs/site/index.html`). A program does
+`scripts/test_brand_assets.py`, `scripts/test_readme.py`, `scripts/test_authorship.py`, `docs/BRANDING.md`,
+`docs/AUTHENTICITY.md`, `docs/site/index.html`) and the eight README illustrations `assets/art/*.svg`, listed by name in
+`TEMPLATE_ART`. Files you add under `assets/` yourself are not touched; folders left empty are removed. A program does
 not inherit the Ferrule name or logo; see `docs/BRANDING.md` for the naming rules. Kept: CI, `deny.toml`,
 `scripts/check_upstream.py` and its tests, `upstream.json`, `docs/TOOLS.md`, `docs/KNOWN-ISSUES.md`, `docs/DISTRIBUTION.md` (without its Ferrule-specific
 section), `scripts/license_policy.py` and its tests, and `LICENSE`: the DummVinci Proprietary License (Written

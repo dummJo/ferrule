@@ -1,4 +1,11 @@
-<img src="assets/ferrule.svg" width="112" height="112" alt="Ferrule by DummVinci: three loose copper strands gathered into a blue crimped sleeve">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/art/hero-dark.svg">
+  <img src="assets/art/hero-light.svg" width="1280" height="400"
+       alt="Three copper strands gathered into a blue crimped sleeve beside the Ferrule by DummVinci wordmark and the line: a tidy Rust workspace for starting new programs.">
+</picture>
+
+[Light banner SVG](assets/art/hero-light.svg?raw=true) · [Dark banner SVG](assets/art/hero-dark.svg?raw=true) ·
+[standalone mark](assets/ferrule.svg)
 
 # Ferrule by DummVinci
 
@@ -17,6 +24,17 @@ The repository is public so it can be read. It is not open source: any use, copy
 permission (see [License](#license)). Version 0.1.0, `publish = false`, nothing is published to crates.io.
 
 ## Try it
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/art/flow-dark.svg">
+  <img src="assets/art/flow-light.svg" width="1280" height="490"
+       alt="Workflow in five steps: check that your written permission covers the work, open an authorized checkout of dummJo/ferrule, run the example CLI, run the local checks, and let CI run on pushes to main, pull requests and weekly.">
+</picture>
+
+[Light workflow SVG](assets/art/flow-light.svg?raw=true) · [Dark workflow SVG](assets/art/flow-dark.svg?raw=true)
+
+Read the [license](#license) first: a public repository is not permission to use the code.
+
 
 You need a Rust toolchain (`rust-toolchain.toml` selects `stable`; the minimum is 1.97) and Python 3.11+ for the scripts.
 From a checkout of this repository:
@@ -58,6 +76,16 @@ Both outputs come from a fresh clone of the repository, run on 2026-12-20 with r
 
 ## How it is put together
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/art/architecture-dark.svg">
+  <img src="assets/art/architecture-light.svg" width="1280" height="592"
+       alt="Workspace map: the starter CLI crate depends on the core library crate; the root Cargo.toml shares version, lints and release profile; CI runs Cargo checks, Python tests and the license policy; a weekly workflow checks the pinned tools.">
+</picture>
+
+[Light workspace SVG](assets/art/architecture-light.svg?raw=true) · [Dark workspace SVG](assets/art/architecture-dark.svg?raw=true)
+
+The picture is the overview. The text diagram below also shows the guards and the generator.
+
 ```mermaid
 flowchart LR
   subgraph rust["Rust: crates/"]
@@ -93,7 +121,8 @@ scripts/check_upstream.py    are the tracked developer tools still current?
 scripts/license_policy.py    fails if the license drifts
 scripts/rust_only_guard.py   fails if crates/ is not Rust
 rust-guard-allow.toml        exceptions to that guard (empty)
-assets/ferrule.svg           the mark above
+assets/ferrule.svg           the standalone mark
+assets/art/                  README illustrations (light and dark)
 docs/                        guides, listed at the end
 ```
 
@@ -189,6 +218,14 @@ license, access control over who sees the repository and who receives binaries, 
 ship. Details and the measurement behind the path remapping: [docs/DISTRIBUTION.md](docs/DISTRIBUTION.md).
 
 ## License
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/art/license-dark.svg">
+  <img src="assets/art/license-light.svg" width="1280" height="409"
+       alt="License summary: public visibility is not permission to use the code; ask dummJo in writing; GitHub viewing and forking rights, mandatory legal rights and earlier MIT versions stay as described in LICENSE.">
+</picture>
+
+[Light license SVG](assets/art/license-light.svg?raw=true) · [Dark license SVG](assets/art/license-dark.svg?raw=true)
 
 DummVinci Proprietary License (Written Permission Required), see `LICENSE`. Copyright (c) 2026 dummJo.
 

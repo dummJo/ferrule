@@ -132,6 +132,7 @@ class Readme(unittest.TestCase):
             if re.match(r"https?://", t):
                 continue
             path, _, frag = t.partition("#")
+            path = path.partition("?")[0]  # `?raw=true` asks GitHub for the file itself
             if path:
                 self.assertTrue((ROOT / path).exists(), t)
             else:
@@ -139,11 +140,18 @@ class Readme(unittest.TestCase):
 
     def test_images_have_alt_text_and_size(self):
         imgs = re.findall(r"<img\b[^>]*>", README)
-        self.assertEqual(len(imgs), 1)
+        self.assertEqual(len(imgs), 4)  # hero, workflow, architecture and license art; each in a light/dark <picture>
         for tag in imgs:
-            self.assertRegex(tag, r'alt="[^"]{10,}"')
+            self.assertRegex(tag, r'alt="[^"]{40,}"')
             self.assertRegex(tag, r'width="\d+"')
             self.assertRegex(tag, r'height="\d+"')
+            self.assertRegex(tag, r'src="assets/art/[a-z]+-light\.svg"')
+        pictures = re.findall(r"<picture>.*?</picture>", README, re.S)
+        self.assertEqual(len(pictures), 4)
+        for pic in pictures:
+            light = re.search(r'src="(assets/art/([a-z]+)-light\.svg)"', pic)
+            dark = re.search(r'<source media="\(prefers-color-scheme: dark\)" srcset="assets/art/([a-z]+)-dark\.svg">', pic)
+            self.assertTrue(light and dark and light.group(2) == dark.group(1), pic)
         for alt in re.findall(r"!\[([^\]]*)\]\(", README):
             self.assertGreaterEqual(len(alt), 2)
 

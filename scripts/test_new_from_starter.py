@@ -157,6 +157,16 @@ class Rename(unittest.TestCase):
         ]
         self.assertEqual(hits, [])
 
+    def test_provenance_is_kept_and_template_authorship_checks_are_dropped(self):
+        self.assertEqual(self.read("NOTICE"), (n.ROOT / "NOTICE").read_text(encoding="utf-8"))
+        sources = sorted(p for p in self.dest.rglob("*.rs") if "target" not in p.relative_to(self.dest).parts)
+        self.assertGreaterEqual(len(sources), 3)
+        for path in sources:
+            first = path.read_text(encoding="utf-8").split("\n", 1)[0]
+            self.assertRegex(first, r"^// Copyright \(c\) \d{4} \S+ / DummVinci\. All rights reserved\. See LICENSE and NOTICE\.$")
+        for rel in ("scripts/test_authorship.py", "docs/AUTHENTICITY.md"):
+            self.assertFalse((self.dest / rel).exists(), rel)
+
     def test_template_slug_becomes_the_new_slug_everywhere(self):
         ua = self.read("scripts/check_upstream.py")
         self.assertIn(f"my-tool-upstream-check (https://github.com/{n.DEFAULT_OWNER}/my-tool)", ua)
@@ -172,6 +182,40 @@ class Rename(unittest.TestCase):
         n.rename_tree(dest, "from-fork", "acme", fork)
         self.assertIn("https://github.com/acme/from-fork", cargo.read_text(encoding="utf-8"))
         self.assertNotIn(fork, cargo.read_text(encoding="utf-8"))
+
+
+class TemplateArt(unittest.TestCase):
+    """The README illustrations belong to the template: removed from programs, and nothing else goes with them."""
+
+    def test_every_template_illustration_is_listed_for_removal(self):
+        # Fails when someone adds assets/art/new.svg to the template without listing it, which would leak it into programs.
+        on_disk = sorted(p.relative_to(n.ROOT).as_posix() for p in (n.ROOT / "assets").rglob("*") if p.is_file())
+        self.assertGreaterEqual(len(n.TEMPLATE_ART), 8)
+        self.assertEqual([rel for rel in on_disk if rel not in n.TEMPLATE_ONLY], [])
+        for rel in n.TEMPLATE_ART:
+            self.assertTrue((n.ROOT / rel).is_file(), rel)
+
+    def test_generated_program_has_no_illustration_and_no_empty_folders(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            dest = Path(tmp) / "my-tool"
+            copy_fixture(n.ROOT, dest)
+            n.rename_tree(dest, "my-tool", n.DEFAULT_OWNER, n.TEMPLATE_REPO)
+            self.assertEqual(sorted(p.name for p in dest.rglob("*.svg")), [])
+            self.assertFalse((dest / "assets").exists())
+
+    def test_unrelated_assets_survive_generation(self):
+        keep = ("assets/logo-mine.svg", "assets/art/custom.svg", "assets/fonts/a.txt", "docs/diagram.svg")
+        with tempfile.TemporaryDirectory() as tmp:
+            dest = Path(tmp) / "my-tool"
+            copy_fixture(n.ROOT, dest)
+            for rel in keep:
+                (dest / rel).parent.mkdir(parents=True, exist_ok=True)
+                (dest / rel).write_bytes(b"<svg/>\n")
+            n.rename_tree(dest, "my-tool", n.DEFAULT_OWNER, n.TEMPLATE_REPO)
+            for rel in keep:
+                self.assertEqual((dest / rel).read_bytes(), b"<svg/>\n", rel)
+            for rel in n.TEMPLATE_ART + ["assets/ferrule.svg"]:
+                self.assertFalse((dest / rel).exists(), rel)
 
 
 class TemplateRepoConstant(unittest.TestCase):
