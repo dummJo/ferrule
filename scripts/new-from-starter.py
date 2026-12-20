@@ -1,25 +1,12 @@
 #!/usr/bin/env python3
-"""Create a new program repository from this template and rename the starter crates.
+"""Generate a program from Ferrule, with a fresh local Git history by default.
 
-    python scripts/new-from-starter.py my-tool --dry-run          # show the plan, change nothing
-    python scripts/new-from-starter.py my-tool                    # ask, then create dummJo/my-tool (public)
-    python scripts/new-from-starter.py my-tool --local-from .     # offline trial on a copy, no GitHub
+    python scripts/new-from-starter.py my-tool --dry-run
+    python scripts/new-from-starter.py my-tool --local-only --source-dir .
 
-Real run, in order:
-  1. preflight (gh, git, cargo, gh login, template flag, target repo must not exist yet)
-  2. `gh repo create <owner>/<name> --template dummJo/ferrule --public`   (asks you to type the repo name;
-     the template slug is TEMPLATE_REPO below, override with --template-repo OWNER/REPO)
-  3. `gh repo clone` into <parent>/<name>
-  4. rename starter-core / starter-cli / the `starter` binary, use-paths, tests, README, Cargo.lock; drop the
-     template-only files (this script, its tests, docs/NEW-PROGRAM.md); then run scripts/rust_only_guard.py on the
-     result (the program in crates/ must be Rust; a failure stops here, before any check or commit)
-  5. `cargo fmt --all`, then fmt --check, clippy -D warnings and tests (same as CI)
-  6. commit locally when step 5 passed. Nothing is pushed.
-
-The new repository inherits the proprietary LICENSE (written permission required) and `license-file` in Cargo; the
-rename fails if MIT text or `license = "MIT"` shows up. A public repository is visible, not open source.
-Public repos must not contain prices/rates, client personal data or credentials: read docs/NEW-PROGRAM.md.
-Standard library only; needs gh, git and cargo on PATH (--local-from needs only cargo).
+Copies start from committed files, preserve LICENSE, and run the license and
+Rust guards plus the Cargo checks before committing. See docs/NEW-PROGRAM.md.
+Only --create-remote requests a GitHub repository. Nothing is pushed.
 """
 
 import argparse
@@ -28,7 +15,6 @@ import re
 import shutil
 import subprocess
 import sys
-import tempfile
 import time
 from pathlib import Path
 
@@ -136,8 +122,8 @@ upstream.json        versions the tools were last reviewed against
 
 ```sh
 cargo fmt --all --check
-cargo clippy --workspace --all-targets --all-features -- -D warnings
-cargo test --workspace
+cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
+cargo test --workspace --locked
 cargo deny check        # cargo install cargo-deny --locked
 python scripts/license_policy.py
 python scripts/rust_only_guard.py
@@ -168,7 +154,7 @@ permission from the copyright holder; ask through the contact listed on https://
 confidential data in public issues. A public repository is visible, not open source. Third-party dependencies keep
 their own licenses. `python scripts/license_policy.py` (also run by the tests) fails if the license drifts to MIT.
 
-Created from the `{template}` template.
+Created from `{template}`.
 """
 
 
@@ -261,24 +247,23 @@ def need(tool):
         raise Fail(f"`{tool}` not found on PATH")
 
 
-def preflight(owner, name, template, dest):
-    """Read-only checks. Raises Fail with the first blocker."""
-    for tool in ("gh", "git", "cargo"):
-        need(tool)
+def preflight_remote(target, template):
+    need("gh")
     if sh(["gh", "auth", "status"], capture=True).returncode != 0:
         raise Fail("gh is not logged in: run `gh auth login`")
-    r = sh(["gh", "repo", "view", template, "--json", "isTemplate", "--jq", ".isTemplate"], capture=True)
-    if r.returncode != 0:
-        raise Fail(f"cannot read template {template}: {r.stderr.strip()}")
-    if r.stdout.strip() != "true":
-        raise Fail(f"{template} is not marked as a template repository (repo Settings > Template repository)")
-    r = sh(["gh", "repo", "view", f"{owner}/{name}", "--json", "name"], capture=True)
+    if template is not None:
+        r = sh(["gh", "repo", "view", template, "--json", "isTemplate", "--jq", ".isTemplate"], capture=True)
+        if r.returncode != 0:
+            raise Fail(f"cannot read template {template}: {r.stderr.strip()}")
+        if r.stdout.strip() != "true":
+            raise Fail(f"{template} is not marked as a template repository; use --method copy (the default)")
+    if target is None:
+        return
+    r = sh(["gh", "repo", "view", target, "--json", "name"], capture=True)
     if r.returncode == 0:
-        raise Fail(f"{owner}/{name} already exists")
+        raise Fail(f"{target} already exists")
     if "Could not resolve to a Repository" not in r.stderr:
-        raise Fail(f"cannot tell whether {owner}/{name} exists: {r.stderr.strip()}")
-    if dest.exists():
-        raise Fail(f"{dest} already exists")
+        raise Fail(f"cannot tell whether {target} exists: {r.stderr.strip()}")
 
 
 def confirm(owner, name, visibility, assume_yes):
@@ -302,61 +287,40 @@ def clone_with_retry(target, dest, sleep=time.sleep):
     raise Fail(f"could not clone {target}; the repository exists, clone it by hand and rerun the rename")
 
 
-def run_checks(dest):
+def run_checks(dest, offline=False):
     """fmt (apply, then verify), clippy and tests. Raises Fail on the first failure."""
-    need("cargo")
+    network = ["--offline"] if offline else []
     steps = [
         ["cargo", "fmt", "--all"],  # a longer name can change line wrapping; formatting is not logic
         ["cargo", "fmt", "--all", "--check"],
-        ["cargo", "clippy", "--workspace", "--all-targets", "--all-features", "--", "-D", "warnings"],
-        ["cargo", "test", "--workspace"],
+        ["cargo", "clippy", "--workspace", "--all-targets", "--all-features", "--locked", *network, "--", "-D", "warnings"],
+        ["cargo", "test", "--workspace", "--locked", *network],
     ]
     for cmd in steps:
         if sh(cmd, cwd=dest).returncode != 0:
             raise Fail(f"`{' '.join(cmd)}` failed")
 
 
-def copy_template(src, dest):
-    if not (src / "Cargo.toml").is_file() or not (src / "crates" / "starter-core").is_dir():
-        raise Fail(f"{src} does not look like the {TEMPLATE_NAME} template")
-    shutil.copytree(src, dest, ignore=shutil.ignore_patterns(*SKIP_DIRS))
-
-
-def print_plan(owner, name, template, visibility, dest, edits):
-    d = derive(name)
-    print(f"\nPlan for {owner}/{name} ({visibility}) in {dest}")
-    print(f"  gh repo create {owner}/{name} --template {template} --{visibility}")
-    print(f"  gh repo clone {owner}/{name} {dest}")
-    print(f"  rename: starter-core -> {d['core']}, starter-cli -> {d['cli']}, binary starter -> {d['name']},")
-    print(f"          starter_core -> {d['core_ident']}, {template} -> {owner}/{name}")
-    print("  remove: " + ", ".join(TEMPLATE_ONLY) + "; cut <!-- template-only --> sections from docs")
-    print("  keep: proprietary LICENSE + license-file in Cargo (rename fails on MIT text or license = \"MIT\")")
-    print("  rust_only_guard.py on the renamed tree (non-Rust sources, build scripts calling compilers, *-sys, extern \"C\")")
-    print("  cargo fmt --all; cargo fmt --all --check; cargo clippy ... -D warnings; cargo test --workspace")
-    print("  git commit (local only, nothing is pushed)")
-    if edits is not None:
-        print("\nRename preview on a temporary copy of this checkout (file: edits):")
-        for f, n in sorted(edits.items()):
-            print(f"  {f}: {n}")
-
-
 def main(argv=None):
-    ap = argparse.ArgumentParser(description=f"New program repository from the {TEMPLATE_NAME} template.")
+    ap = argparse.ArgumentParser(description=f"New program repository from {TEMPLATE_NAME}.", allow_abbrev=False)
     ap.add_argument("name", help="repository / program name: lowercase kebab-case, e.g. my-tool")
     ap.add_argument("--owner", default=DEFAULT_OWNER)
+    ap.add_argument("--method", choices=("copy", "template"), default="copy", help="generation method (default: copy)")
     ap.add_argument(
         "--template-repo",
         "--template",  # earlier spelling, kept so existing command lines keep working
         dest="template_repo",
         metavar="OWNER/REPO",
         default=TEMPLATE_REPO,
-        help=f"GitHub template repository to create from (default {TEMPLATE_REPO})",
+        help=f"GitHub source repository (default {TEMPLATE_REPO})",
     )
-    ap.add_argument("--private", action="store_true", help="create a private repo (default: public)")
+    ap.add_argument("--create-remote", action="store_true", help="explicitly request creating a GitHub repository")
+    ap.add_argument("--private", action="store_true", help="use private visibility with --create-remote (default: public)")
     ap.add_argument("--parent", type=Path, help="directory that will contain the new checkout (default: next to this one)")
     ap.add_argument("--dry-run", action="store_true", help="print the plan and run read-only checks only")
     ap.add_argument("--yes", action="store_true", help="skip the typed confirmation")
-    ap.add_argument("--local-from", type=Path, metavar="DIR", help="copy this template checkout instead of using GitHub")
+    ap.add_argument("--local-only", action="store_true", help="use a local checkout and offline Cargo checks; no GitHub")
+    ap.add_argument("--source-dir", "--local-from", type=Path, metavar="DIR", help="clone HEAD of this local checkout")
     ap.add_argument("--skip-checks", action="store_true", help="rename only; no cargo run, no commit")
     a = ap.parse_args(argv)
     for stream in (sys.stdout, sys.stderr):
@@ -364,7 +328,7 @@ def main(argv=None):
             stream.reconfigure(encoding="utf-8", errors="replace")
     try:
         return run(a)
-    except Fail as e:
+    except (Fail, OSError) as e:
         print(f"error: {e}", file=sys.stderr)
         return 1
 
@@ -372,59 +336,83 @@ def main(argv=None):
 def run(a):
     name = validate_name(a.name)
     template = a.template_repo
-    if not REPO_SLUG_RE.match(template):
+    if not REPO_SLUG_RE.fullmatch(template):
         raise Fail(f"invalid --template-repo {template!r}: expected OWNER/REPO")
+    target = f"{a.owner}/{name}"
+    if "/" in a.owner or not REPO_SLUG_RE.fullmatch(target):
+        raise Fail(f"invalid --owner {a.owner!r}: expected a GitHub owner name")
     visibility = "private" if a.private else "public"
-    parent = (a.parent or ROOT.parent).resolve()
-    dest = parent / name
+    dest = (a.parent or ROOT.parent).resolve() / name
+    source_dir = a.source_dir or (ROOT if a.local_only else None)
+    from_template = a.method == "template"
+    if dest.exists() or dest.is_symlink():
+        raise Fail(f"{dest} already exists")
+    if a.local_only and a.create_remote:
+        raise Fail("--local-only conflicts with --create-remote")
+    if a.create_remote and a.skip_checks:
+        raise Fail("--create-remote requires the Cargo checks; omit --skip-checks")
+    if source_dir is not None:
+        if from_template:
+            raise Fail("a local source requires --method copy")
+        source_dir = source_dir.resolve()
+        if dest.is_relative_to(source_dir):
+            raise Fail(f"target must be outside the source checkout {source_dir}; use --parent")
+        if not (source_dir / ".git").exists():
+            raise Fail(f"{source_dir} is not a Git checkout")
 
-    if a.local_from:
-        if a.dry_run:
-            raise Fail("--dry-run is for the GitHub flow; --local-from already touches only a copy")
-        if dest.exists():
-            raise Fail(f"{dest} already exists")
-        print(f"Local trial: copying {a.local_from.resolve()} to {dest} (no GitHub, no git)")
-        copy_template(a.local_from.resolve(), dest)
-        edits = rename_tree(dest, name, a.owner, template)
-        print(f"renamed: {sum(edits.values())} edits in {len(edits)} files")
-        if not a.skip_checks:
-            run_checks(dest)
-        print(f"\nOK: {dest} renamed to {name}" + ("" if a.skip_checks else " and passes fmt, clippy and tests"))
-        return 0
+    need("git")
+    if not (a.skip_checks or a.dry_run):
+        need("cargo")
+    if from_template or a.create_remote:
+        preflight_remote(target if a.create_remote else None, template if from_template else None)
+    if from_template and not a.create_remote:
+        raise Fail("--method template requires --create-remote; use --method copy for a local repository")
 
-    with tempfile.TemporaryDirectory() as tmp:
-        preview = Path(tmp) / name
-        copy_template(ROOT, preview)
-        edits = rename_tree(preview, name, a.owner, template)
-        print_plan(a.owner, name, template, visibility, dest, edits)
-
+    source = str(source_dir) if source_dir is not None else f"https://github.com/{template}.git"
+    create = ["gh", "repo", "create", target, f"--{visibility}"]
+    if from_template:
+        create[4:4] = ["--template", template]
+    print(f"Plan for {target} (method: {a.method}) in {dest}")
+    if not from_template:
+        print(f"  clone {source}, keep LICENSE and initialize fresh Git history with no remote")
+    if a.create_remote:
+        print("  " + " ".join(create) + ("" if from_template else " (empty, after local checks and commit)"))
+    print("  rename crates and binary; run license and Rust guards")
+    if not a.skip_checks:
+        print("  run fmt, locked clippy and tests, then commit locally; never push")
     if a.dry_run:
-        try:
-            preflight(a.owner, name, template, dest)
-            print("\npreflight: OK")
-        except Fail as e:
-            print(f"\npreflight would fail: {e}")
         print("\n--dry-run: nothing was created.")
         return 0
 
-    preflight(a.owner, name, template, dest)
-    confirm(a.owner, name, visibility, a.yes)
-    r = sh(["gh", "repo", "create", f"{a.owner}/{name}", "--template", template, f"--{visibility}"])
-    if r.returncode != 0:
-        raise Fail("gh repo create failed; nothing to clean up locally")
-    clone_with_retry(f"{a.owner}/{name}", dest)
+    if a.create_remote:
+        confirm(a.owner, name, visibility, a.yes)
+    dest.mkdir(parents=True)  # Git clone itself accepts a pre-existing empty directory.
+    if from_template:
+        if sh(create).returncode:
+            raise Fail("gh repo create failed; the local destination was reserved but not populated")
+        clone_with_retry(target, dest)
+    else:
+        clone = ["git", "clone", "--no-local", "--depth", "1", "--", source, str(dest)]
+        if sh(clone).returncode:
+            raise Fail(f"could not clone {source}; inspect {dest} before retrying")
+        if (dest / "target").exists() or (dest / "target").is_symlink():
+            raise Fail("the source commit contains target/; use a source without committed build outputs")
+        shutil.rmtree(dest / ".git")
+        if sh(["git", "init", "--template="], cwd=dest).returncode:
+            raise Fail(f"could not initialize Git in {dest}")
     edits = rename_tree(dest, name, a.owner, template)
     print(f"renamed: {sum(edits.values())} edits in {len(edits)} files")
     if a.skip_checks:
-        print(f"\n--skip-checks: renamed, not verified, not committed. Review `git -C {dest} diff`.")
+        print(f"\n--skip-checks: renamed and guards passed; no Cargo checks or commit. Inspect {dest}.")
         return 0
-    run_checks(dest)
+    run_checks(dest, offline=source_dir is not None)
     if sh(["git", "add", "-A"], cwd=dest).returncode or sh(
-        ["git", "commit", "-m", f"Rename starter crates to {name}"], cwd=dest
+        ["git", "commit", "-m", f"Start {name}"], cwd=dest
     ).returncode:
         raise Fail(f"checks passed but the commit failed; review `git -C {dest} status`")
-    print(f"\nOK: {a.owner}/{name} created, renamed and verified, committed locally in {dest}.")
-    print(f"Review, then publish with: git -C {dest} push")
+    if a.create_remote and not from_template and sh(create).returncode:
+        raise Fail(f"gh repo create failed; the verified local commit remains in {dest}")
+    print(f"\nOK: {name} renamed, verified and committed locally in {dest}. Nothing was pushed.")
     return 0
 
 

@@ -184,8 +184,8 @@ class Branding(unittest.TestCase):
     def test_topics_avoid_open_source_signals(self):
         topics = re.search(r"Topics: (.+)", BRANDING).group(1)
         names = re.findall(r"`([^`]+)`", topics)
-        self.assertEqual(len(names), 6)
-        for banned in ("mit", "open-source", "opensource", "free", "foss", "oss"):
+        self.assertIn("scaffolding", names)
+        for banned in ("mit", "open-source", "opensource", "free", "foss", "oss", "project-template"):
             self.assertNotIn(banned, names)
 
     def test_tagline_matches_readme(self):

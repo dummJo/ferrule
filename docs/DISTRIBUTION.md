@@ -34,7 +34,7 @@ Already set in `[profile.release]` of `Cargo.toml`:
 | `panic = "abort"` | smaller binary, no unwinding; also no backtraces, so change it if you need to debug |
 
 Local paths can still end up in a binary through panic messages and `file!()` locations, both for this workspace and
-for dependencies under the Cargo registry. Measured once on the original template (Windows, MSVC, 2026-12-20): a plain
+for dependencies under the Cargo registry. Measured once on the original workspace (Windows, MSVC, 2026-12-20): a plain
 `cargo build --release --locked` binary contained the home directory path 46 times, all from dependency sources under
 `.cargo\registry`; the same build with the remap below contained it 0 times and ran normally. The MSVC toolchain also
 wrote a `<binary>.pdb` next to the release binary despite `debug = false`; it stays in `target/` and must not be
@@ -73,27 +73,13 @@ builds and keep the CI value (`-D warnings`) separate.
   which licenses are present.
 
 <!-- template-only:start -->
-## Template button (this template repository only)
+## Public repository access (Ferrule)
 
-While this repository is public and marked as a template, GitHub shows a **Use this template** button. It lets anyone
-with a GitHub account create their own copy of the current files in one click. That works against the
-written-permission model: the copy is easy to make even though the license does not permit using it. The license still
-applies to such a copy, but the button invites it.
+Ferrule is public, but GitHub does not show a **Use this template** button. Public clone and fork remain available.
+Visibility and the ability to clone or fork do not grant permission to use, modify or distribute the current software
+beyond `LICENSE` and applicable law. Section 6 preserves GitHub platform rights within their terms; section 7 preserves
+third-party terms. Section 8 leaves earlier versions published under MIT available under MIT for those versions.
 
-Options, each needs a decision by dummJo (nothing here has been run):
-
-1. **Turn off the template flag**: `gh repo edit dummJo/ferrule --template=false`. The repository stays visible
-   but the button disappears.
-2. **Make the repository private**. Only people with access can see or copy it.
-3. **Leave it as is** and rely on the license alone.
-
-Effect on the internal workflow: `scripts/new-from-starter.py` creates programs with
-`gh repo create --template dummJo/ferrule` and its preflight stops when the template flag is off. With option 1
-(or option 2 with the flag off) the script fails until it is changed, for example to: clone this repository, copy the
-files without `.git` history, run the rename, then `gh repo create <owner>/<name> --private --source <dir>` and push.
-The alternative is to turn the flag back on only while creating a new program.
-
-Recommendation: turn the template flag off (option 1) or go private (option 2) before the first push that contains
-this license, and change the script to the clone-and-copy flow in a separate task. Keeping a public template button is
-the weakest fit for "every use needs written permission".
+The [new-program generator](NEW-PROGRAM.md) defaults to copying committed files into a fresh local Git history, not
+creating a GitHub repository. It keeps `LICENSE` and never pushes.
 <!-- template-only:end -->

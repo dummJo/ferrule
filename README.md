@@ -51,7 +51,7 @@ Both outputs come from a fresh clone of the repository, run on 2026-12-20 with r
 | CI | Format and clippy, tests on three operating systems, a minimum-Rust-version build, the Python scripts and their tests, `cargo-deny`. | `.github/workflows/ci.yml` |
 | Dependency policy | Advisories, yanked crates, license allow list and registry allow list. | `deny.toml` |
 | Upstream check | Compares the pinned versions of two tracked developer tools with their registries and flags a moved, archived, forked or relicensed upstream. Runs weekly. | `scripts/check_upstream.py`, `upstream.json`, `.github/workflows/upstream-watch.yml` |
-| New program generator | Creates a repository from this template, renames the crates and the binary, runs the checks, commits locally. | `scripts/new-from-starter.py` |
+| New program generator | Clones committed Ferrule files into a new local history, renames the crates and binary, runs the checks and commits locally. | `scripts/new-from-starter.py` |
 | License guard | Fails if `LICENSE` or the manifests drift to another license. | `scripts/license_policy.py` |
 | Program-language guard | Fails if `crates/` holds another language's sources, a build script that calls a compiler, a `-sys` or other native-binding dependency, `extern "C"` or an edition other than 2024. A heuristic, not proof. Exceptions go in an allowlist that needs written approval. | `scripts/rust_only_guard.py`, `rust-guard-allow.toml`, [docs/LANGUAGE-POLICY.md](docs/LANGUAGE-POLICY.md) |
 | Release settings | Symbols stripped, no debug info, thin LTO, abort on panic. What they do and do not achieve is in [Protection and its limits](#protection-and-its-limits). | `Cargo.toml`, `docs/DISTRIBUTION.md` |
@@ -88,7 +88,7 @@ CI builds and tests the crates and runs the scripts; a second workflow runs the 
 ```text
 crates/starter-core          library with the logic
 crates/starter-cli           binary starter
-scripts/new-from-starter.py  new program repository from this template
+scripts/new-from-starter.py  new local program repository from Ferrule
 scripts/check_upstream.py    are the tracked developer tools still current?
 scripts/license_policy.py    fails if the license drifts
 scripts/rust_only_guard.py   fails if crates/ is not Rust
@@ -133,37 +133,26 @@ verified, including whether the workflows have run on a GitHub runner.
 ## Start a new program
 
 ```sh
-python scripts/new-from-starter.py my-tool --dry-run   # plan and read-only checks, creates nothing
-python scripts/new-from-starter.py my-tool             # asks you to type owner/name, then creates it
+python scripts/new-from-starter.py my-tool --dry-run
+python scripts/new-from-starter.py my-tool --local-only --source-dir .
 ```
 
 ```mermaid
 flowchart LR
-  a["preflight<br/>gh login, template flag,<br/>target must not exist"] --> b["gh repo create<br/>from the template"]
-  b --> c["gh repo clone"]
-  c --> d["rename crates,<br/>binary and slug"]
-  d --> e["fmt, clippy -D warnings,<br/>tests"]
-  e --> f["local commit<br/>nothing is pushed"]
+  a["clone committed files<br/>from local HEAD or Ferrule"] --> b["initialize new Git history<br/>without a remote"]
+  b --> c["rename crates and binary<br/>check license and Rust policy"]
+  c --> d["fmt, locked clippy<br/>and locked tests"]
+  d --> e["local commit<br/>nothing is pushed"]
 ```
 
-The template slug is one constant, `TEMPLATE_REPO` in `scripts/new-from-starter.py`; `--template-repo OWNER/REPO`
-overrides it. The script refuses to touch a folder or repository that already exists. New repositories are created
-public unless you pass `--private`. Public means visible, not open source, so keep prices, client data and credentials
-out of them.
+Copy is the default. Without a local source, the script clones `https://github.com/dummJo/ferrule.git`; with
+`--source-dir`, it clones only that checkout's committed `HEAD`, not uncommitted changes or local build outputs.
+The offline command above uses cached Cargo dependencies and does not need `gh`. The result has
+`crates/my-tool-core`, `crates/my-tool-cli`, and a `my-tool` binary. An existing target folder is never overwritten.
 
-You can try the rename without GitHub. This copies the checkout, renames it, runs the license and language guards,
-and skips the Cargo checks:
-
-```sh
-python scripts/new-from-starter.py my-tool --local-from . --parent <parent> --skip-checks
-```
-
-```text
-OK: <parent>\my-tool renamed to my-tool
-```
-
-The result has `crates/my-tool-core` and `crates/my-tool-cli`, and the binary is `my-tool`. Run without `--skip-checks`
-it also runs fmt, clippy and the tests on the copy. Details and limits: [docs/NEW-PROGRAM.md](docs/NEW-PROGRAM.md).
+Ferrule is public but is not a GitHub template repository. There is no **Use this template** button; public clone and
+fork remain available. Neither grants permission beyond the applicable license or GitHub's Terms of Service. The
+script never pushes and creates a GitHub repository only with `--create-remote`. See [the generator guide](docs/NEW-PROGRAM.md).
 
 ## Languages and tooling
 
@@ -217,7 +206,7 @@ DummVinci Proprietary License (Written Permission Required), see `LICENSE`. Copy
   those commits, and the copies people already have, are not withdrawn, and the history is not rewritten. The
   proprietary license applies to `0843b72` and later commits.
 - Third-party dependencies (Cargo crates, GitHub Actions) keep their own licenses.
-- Programs created from this template use the same license by default (`LICENSE` is copied and `license-file` is
+- Programs created from Ferrule keep the source license (`LICENSE` is copied and `license-file` is
   kept in `Cargo.toml`). The copyright holder line may be adjusted for a program; do not remove the written-permission
   terms or switch to another license without a decision by dummJo. `python scripts/license_policy.py` and its tests
   fail if the license drifts back to MIT.

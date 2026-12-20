@@ -1,48 +1,40 @@
-# New program from this template
+# New program from Ferrule
 
-`scripts/new-from-starter.py` turns this template into a new program repository: it creates the GitHub repo from the
-template, clones it, renames the crates and the binary, runs the same checks as CI, and commits locally.
-Python 3 standard library only; works on Windows, Linux and macOS. Needs `gh` (logged in), `git` and `cargo` on PATH.
+`scripts/new-from-starter.py` starts a new Git repository from committed Ferrule files, renames the crates and binary,
+runs the checks, and commits locally. Python 3.11+ (standard library only), Git, Cargo with the installed Rust toolchain,
+rustfmt and Clippy are needed for a full run. Configure a Git author identity for the local commit.
 
-## Before you run it
+## Copy a checkout (the default)
 
-1. **Pick the name.** Lowercase kebab-case (`my-tool`), at most 40 characters, starting with a letter. It becomes the
-   repository name, the binary name (`my-tool`), and the crates `my-tool-core` / `my-tool-cli`
-   (library path `my_tool_core`). Names that are reserved or equal to the template's are refused.
-2. **Public means public, not open source.** The default is a **public** repository: anyone can see it, but the
-   license still requires written permission for any use. Never commit price lists, rates, client personal
-   data, internal documents or credentials to it; this includes git history, which is hard to clean afterwards. If
-   the program touches such data, pass `--private` and keep the data out of the repo anyway.
-3. The template repo must be marked as a template (Settings > Template repository). The script checks this and stops
-   if it is not. It never changes repository settings, visibility or billing. Turning the flag off (see the
-   "Template button" section of `docs/DISTRIBUTION.md`) makes this script stop at preflight until its flow is changed.
-
-## Run it
+Choose a lowercase kebab-case name starting with a letter, up to 40 characters. `my-tool` becomes the directory and
+binary name, `my-tool-core` and `my-tool-cli` the crate names, and `my_tool_core` the library import path.
 
 ```sh
-# 1. See exactly what would happen. Creates nothing; read-only gh checks only.
-python scripts/new-from-starter.py my-tool --dry-run
+# Print the plan without cloning, creating a folder or running Cargo.
+python scripts/new-from-starter.py my-tool --local-only --source-dir . --dry-run
 
-# 2. Create for real. You must type the repo name (owner/name) to confirm.
+# Clone local HEAD, check and commit offline. Run from the Ferrule checkout.
+python scripts/new-from-starter.py my-tool --local-only --source-dir .
+
+# Alternatively, clone the public Ferrule repository and still create only a local program repo.
 python scripts/new-from-starter.py my-tool
-
-# Other options
-#   --owner OWNER        default dummJo
-#   --template-repo OWNER/REPO   template to create from (default dummJo/ferrule, the TEMPLATE_REPO constant in the
-#                                script; the earlier spelling --template still works)
-#   --private            private repo instead of public
-#   --parent DIR         where the checkout goes (default: next to this checkout)
-#   --yes                skip the typed confirmation (for automation)
-#   --skip-checks        rename only; no cargo, no commit
 ```
 
-Steps of a real run: preflight (tools, `gh` login, template flag, target repo and folder must not exist) ->
-`gh repo create <owner>/<name> --template dummJo/ferrule --public` -> `gh repo clone` (retried, a repo created
-from a template is filled in a few seconds late) -> rename -> `cargo fmt --all`, `cargo fmt --all --check`,
-`cargo clippy --workspace --all-targets --all-features -- -D warnings`, `cargo test --workspace` -> local commit
-`Rename starter crates to <name>`. **Nothing is pushed**: review, then `git -C <checkout> push`.
+`--source-dir DIR` uses Git to clone the specified checkout's `HEAD`. Staged or unstaged edits, untracked files and
+local `target/` outputs are not copied. The source is not changed. `--local-only` uses this script's checkout if
+`--source-dir` is omitted and cannot be combined with `--create-remote`. With a local source the Cargo checks use
+`--offline`; install the toolchain and cache dependencies before going offline. No `gh` is needed for a local-only run.
 
-If a check fails the script stops, does not commit, and leaves the checkout for you to fix.
+Without a local source, copy clones `dummJo/ferrule` over HTTPS. Use `--template-repo OWNER/REPO` (alias `--template`)
+to select another GitHub source; this does not change the method. `--parent DIR` controls where the new checkout goes
+(default: next to the checkout containing the generator). The target must not exist and must be outside a local source.
+
+Copy removes only the clone's `.git` metadata to discard the source history and remote, then initializes a fresh local
+repository. After the rename and license and language guards, it runs `cargo fmt --all`, `cargo fmt --all --check`,
+`cargo clippy --workspace --all-targets --all-features --locked -- -D warnings`, and `cargo test --workspace --locked`.
+A passing run creates one initial commit and no Git remote. On failure inspect the destination before retrying;
+existing targets are never overwritten. `--skip-checks` creates the renamed checkout and runs the guards, but skips
+Cargo and the commit.
 
 ## What the rename touches
 
@@ -56,11 +48,11 @@ If a check fails the script stops, does not commit, and leaves the checkout for 
 | crate descriptions, CLI help line, `Cargo.lock` package names | `<name>` |
 | `README.md` | regenerated for the new program (TODO line for you to fill in) |
 
-Removed from the new repo because they only make sense in the template: `scripts/new-from-starter.py`,
-`scripts/test_new_from_starter.py`, `docs/NEW-PROGRAM.md`, and the template's own branding (`assets/ferrule.svg`,
+Removed from the new repo because they belong to Ferrule: `scripts/new-from-starter.py`,
+`scripts/test_new_from_starter.py`, `docs/NEW-PROGRAM.md`, and Ferrule's branding (`assets/ferrule.svg`,
 `scripts/test_brand_assets.py`, `scripts/test_readme.py`, `docs/BRANDING.md`). A program does not inherit the Ferrule
 name or logo; see `docs/BRANDING.md` for the naming rules. Kept: CI, `deny.toml`, `scripts/check_upstream.py` and its
-tests, `upstream.json`, `docs/TOOLS.md`, `docs/KNOWN-ISSUES.md`, `docs/DISTRIBUTION.md` (without its template-only
+tests, `upstream.json`, `docs/TOOLS.md`, `docs/KNOWN-ISSUES.md`, `docs/DISTRIBUTION.md` (without its Ferrule-specific
 section), `scripts/license_policy.py` and its tests, and `LICENSE`: the DummVinci Proprietary License (Written
 Permission Required). The copyright holder line may be adjusted; do not remove the written-permission terms or switch
 to MIT or another license without a decision by dummJo.
@@ -74,27 +66,23 @@ The generator also checks the renamed tree with `scripts/rust_only_guard.py` bef
 `--skip-checks` skips Cargo and the commit, not the license or language guard. The new program keeps the guard, its
 tests, the default-empty `rust-guard-allow.toml` and the [language policy](LANGUAGE-POLICY.md).
 
+## GitHub repository creation is opt-in
+
+The generator never pushes. `--create-remote` explicitly requests creating a GitHub repository, requires authenticated
+`gh`, and asks for a typed `owner/name` confirmation unless `--yes` is given. `--owner` defaults to `dummJo`.
+Creation uses public visibility unless `--private` is passed. In copy mode it creates an empty repository only after the
+local commit, without adding a remote to that commit's checkout. `--dry-run` never creates a repository; with explicit
+remote creation it can run read-only GitHub preflight checks. The remote creation calls are covered by tests with a fake
+`gh`, not by live creation tests.
+
+`--method template` is an explicit opt-in for another GitHub source already marked as a template. It requires
+`--create-remote` and checks `isTemplate` before attempting creation. Ferrule is not a GitHub template repository and
+has no **Use this template** button. An explicit template request for Ferrule fails and points back to copy mode.
+Public clone and fork are still available; GitHub access is not a license grant.
+
 ## License of the new program
 
-Same as this template, by default. A **public** repository is visible to everyone but is not open source: every use
-still needs written permission. Before pushing anything, read `docs/DISTRIBUTION.md` for what must not be published
-(debug symbols, `target/`, local paths, credentials) and why release hardening is not protection.
-
-## Try it without GitHub
-
-```sh
-python scripts/new-from-starter.py my-tool --local-from . --parent /some/scratch/dir
-```
-
-Copies this checkout (without `.git` and `target`), renames and runs the checks. No `gh`, no git, no repo. This is how
-the rename is verified; the unit tests (`python -m unittest discover -s scripts -p "test_*.py"`) cover the rest of the
-flow with a fake `gh`, and `STARTER_E2E=1` adds the real cargo run to them.
-
-## Limits
-
-- The default template is `dummJo/ferrule` (`TEMPLATE_REPO` in the script). Until the GitHub repository carries that
-  name, preflight stops with `cannot read template`; pass `--template-repo OWNER/REPO` with the current slug meanwhile.
-- The GitHub half (`gh repo create` / `gh repo clone`) is covered by tests with a fake `gh`, not by a run against
-  GitHub. First real use is the first real test; start with `--dry-run`.
-- The clone happens only after the repo exists; if the clone fails the repo stays on GitHub and you clone and rename
-  by hand (rerun is refused because the repo exists).
+The generator preserves `LICENSE` and its written-permission terms. See sections 5–8 for scope and exceptions,
+including GitHub platform rights, third-party terms and earlier versions published under MIT. The current proprietary
+license does not withdraw MIT rights for those earlier versions. Before distributing a program, see
+[docs/DISTRIBUTION.md](DISTRIBUTION.md). Keep credentials, prices, client data and other private material out of Git.

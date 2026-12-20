@@ -1,8 +1,8 @@
 # Ferrule by DummVinci: name, text and mark
 
 Reference for whoever publishes or edits the repository page (About box, topics, social preview, README header).
-It records choices. It makes no legal claim about the name or the mark. Template-only: a program created from this
-template does not inherit this file, the logo or the name (see `docs/NEW-PROGRAM.md`).
+It records choices. It makes no legal claim about the name or the mark. A program generated from Ferrule does not
+inherit this file, the logo or the name (see `docs/NEW-PROGRAM.md`).
 
 ## Name
 
@@ -25,7 +25,7 @@ Rules of use:
   Rust Foundation, GitHub or any other company.
 - Do not use the Rust logo, the gear, or Ferris.
 - A program made from Ferrule gets its own name. It states "Created from Ferrule by DummVinci" only if its owner wants
-  to; the generator adds a plain "Created from the `<template>` template" line to its README.
+  to; the generator adds a plain "Created from `<source-repo>`" line to its README.
 
 ## About text for the repository
 
@@ -37,10 +37,10 @@ Rust workspace starter for new programs: core and CLI crates, strict lints, CI. 
 
 Website: leave empty.
 
-Topics: `rust`, `cargo-workspace`, `cli`, `project-template`, `scaffolding`, `dummvinci`
+Topics: `rust`, `cargo-workspace`, `cli`, `scaffolding`, `dummvinci`
 
-`project-template` matches the repository's template flag. If the flag is turned off (see the "Template button"
-section of `docs/DISTRIBUTION.md`), drop that topic with it.
+Ferrule is a public starter repository, not a GitHub template. Present the copy-based generator in the README; do not
+link to or advertise a template button.
 
 Wording that must not appear in the About box, topics, README or release notes: open source (except in the sentence
 "not open source"), free to use, MIT, community project, contributions welcome, Rust-only, secure, hardened,
