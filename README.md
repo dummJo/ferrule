@@ -82,13 +82,13 @@ reads `LICENSE` and the manifests).
 CI builds and tests the crates and runs the scripts; a second workflow runs the upstream check every week.
 
 ```text
-crates/starter-core        library with the logic
-crates/starter-cli         binary `starter`
+crates/starter-core          library with the logic
+crates/starter-cli           binary starter
 scripts/new-from-starter.py  new program repository from this template
 scripts/check_upstream.py    are the tracked developer tools still current?
 scripts/license_policy.py    fails if the license drifts
-assets/ferrule.svg         the mark above
-docs/                      guides, listed at the end
+assets/ferrule.svg           the mark above
+docs/                        guides, listed at the end
 ```
 
 ## Quality gates
