@@ -3,13 +3,13 @@
 Things found in review that are not fixed, or fixed only in part, with the reason. Each says what is proven and what
 is only suspected.
 
-## CI has never run on GitHub Actions
+<!-- template-only:start -->
+## CI history
 
-Fact: the repository's Actions could not run (billing). Everything in `.github/workflows/` was checked by reading it,
-by running the same commands locally, and for the upstream watch by executing its shell steps against a fake `gh`.
-Not verified on a runner: that `python3` is on `ubuntu-latest` (expected, not tested here), the
-`dtolnay/rust-toolchain@master` + `toolchain:` input form of the `msrv` job, and the action versions themselves.
-Treat the first real run as the real test.
+[Run 50626433050](https://github.com/dummJo/ferrule/actions/runs/50626433050) succeeded on commit `647034b`.
+This records a run of the CI workflow, not of the separate weekly upstream watch.
+
+<!-- template-only:end -->
 
 ## Third-party actions are pinned by tag, not by commit SHA
 

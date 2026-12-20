@@ -73,27 +73,10 @@ builds and keep the CI value (`-D warnings`) separate.
   which licenses are present.
 
 <!-- template-only:start -->
-## Template button (this template repository only)
+## GitHub template status
 
-While this repository is public and marked as a template, GitHub shows a **Use this template** button. It lets anyone
-with a GitHub account create their own copy of the current files in one click. That works against the
-written-permission model: the copy is easy to make even though the license does not permit using it. The license still
-applies to such a copy, but the button invites it.
-
-Options, each needs a decision by dummJo (nothing here has been run):
-
-1. **Turn off the template flag**: `gh repo edit dummJo/ferrule --template=false`. The repository stays visible
-   but the button disappears.
-2. **Make the repository private**. Only people with access can see or copy it.
-3. **Leave it as is** and rely on the license alone.
-
-Effect on the internal workflow: `scripts/new-from-starter.py` creates programs with
-`gh repo create --template dummJo/ferrule` and its preflight stops when the template flag is off. With option 1
-(or option 2 with the flag off) the script fails until it is changed, for example to: clone this repository, copy the
-files without `.git` history, run the rename, then `gh repo create <owner>/<name> --private --source <dir>` and push.
-The alternative is to turn the flag back on only while creating a new program.
-
-Recommendation: turn the template flag off (option 1) or go private (option 2) before the first push that contains
-this license, and change the script to the clone-and-copy flow in a separate task. Keeping a public template button is
-the weakest fit for "every use needs written permission".
+Ferrule by DummVinci is public but is not marked as a GitHub template. The GitHub template flow of
+`scripts/new-from-starter.py` stops at preflight against `dummJo/ferrule`. If you have permission to copy the checkout,
+see the explicit offline trial in [the generator guide](NEW-PROGRAM.md). Public visibility does not grant permission
+beyond the terms of [LICENSE](../LICENSE).
 <!-- template-only:end -->

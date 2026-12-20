@@ -1,6 +1,9 @@
-# New program from this template
+# New programs from Ferrule by DummVinci
 
-`scripts/new-from-starter.py` turns this template into a new program repository: it creates the GitHub repo from the
+The public `dummJo/ferrule` repository is not a GitHub template. The default GitHub flow below cannot create a repo
+from it. With permission to copy the checkout, use the explicit [offline trial](#try-it-without-github).
+
+When pointed at an enabled GitHub template, `scripts/new-from-starter.py` creates the GitHub repo from the
 template, clones it, renames the crates and the binary, runs the same checks as CI, and commits locally.
 Python 3 standard library only; works on Windows, Linux and macOS. Needs `gh` (logged in), `git` and `cargo` on PATH.
 
@@ -13,9 +16,8 @@ Python 3 standard library only; works on Windows, Linux and macOS. Needs `gh` (l
    license still requires written permission for any use. Never commit price lists, rates, client personal
    data, internal documents or credentials to it; this includes git history, which is hard to clean afterwards. If
    the program touches such data, pass `--private` and keep the data out of the repo anyway.
-3. The template repo must be marked as a template (Settings > Template repository). The script checks this and stops
-   if it is not. It never changes repository settings, visibility or billing. Turning the flag off (see the
-   "Template button" section of `docs/DISTRIBUTION.md`) makes this script stop at preflight until its flow is changed.
+3. The GitHub flow requires a source repository marked as a template. It stops at preflight otherwise, and never
+   changes repository settings, visibility or billing.
 
 ## Run it
 
@@ -58,8 +60,8 @@ If a check fails the script stops, does not commit, and leaves the checkout for 
 
 Removed from the new repo because they only make sense in the template: `scripts/new-from-starter.py`,
 `scripts/test_new_from_starter.py`, `docs/NEW-PROGRAM.md`, and the template's own branding (`assets/ferrule.svg`,
-`scripts/test_brand_assets.py`, `scripts/test_readme.py`, `docs/BRANDING.md`). A program does not inherit the Ferrule
-name or logo; see `docs/BRANDING.md` for the naming rules. Kept: CI, `deny.toml`, `scripts/check_upstream.py` and its
+`scripts/test_brand_assets.py`, `docs/BRANDING.md`). The generator does not exclude the README illustrations in
+`assets/art/`; they remain in the offline copy. Kept: CI, `deny.toml`, `scripts/check_upstream.py` and its
 tests, `upstream.json`, `docs/TOOLS.md`, `docs/KNOWN-ISSUES.md`, `docs/DISTRIBUTION.md` (without its template-only
 section), `scripts/license_policy.py` and its tests, and `LICENSE`: the DummVinci Proprietary License (Written
 Permission Required). The copyright holder line may be adjusted; do not remove the written-permission terms or switch
@@ -88,9 +90,7 @@ flow with a fake `gh`, and `STARTER_E2E=1` adds the real cargo run to them.
 
 ## Limits
 
-- The default template is `dummJo/ferrule` (`TEMPLATE_REPO` in the script). Until the GitHub repository carries that
-  name, preflight stops with `cannot read template`; pass `--template-repo OWNER/REPO` with the current slug meanwhile.
-- The GitHub half (`gh repo create` / `gh repo clone`) is covered by tests with a fake `gh`, not by a run against
-  GitHub. First real use is the first real test; start with `--dry-run`.
+- The GitHub flow defaults to `dummJo/ferrule` (`TEMPLATE_REPO`), which is not a template. The repository creation
+  and clone path is covered by tests with a fake `gh`.
 - The clone happens only after the repo exists; if the clone fails the repo stays on GitHub and you clone and rename
   by hand (rerun is refused because the repo exists).

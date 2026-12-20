@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 592" width="1280" height="592" role="img" aria-labelledby="architecture-title architecture-desc" font-family="system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, &quot;Helvetica Neue&quot;, Arial, sans-serif" fill="#E6EDF3">
+  <title id="architecture-title">Ferrule by DummVinci: workspace architecture</title>
+  <desc id="architecture-desc">The root Cargo.toml sets shared workspace configuration. The starter CLI depends on the core library. CI runs Cargo checks, Python tests and the license policy; the weekly upstream workflow checks pinned tools.</desc>
+  <defs>
+    <marker id="action" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 10 5 0 10Z" fill="#8BB9E3" />
+    </marker>
+    <marker id="dependency" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M2 1 10 6 2 11" fill="none" stroke="#9FB0C3" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+    <marker id="input" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 10 5 0 10Z" fill="#D97757" />
+    </marker>
+  </defs>
+  <rect width="1280" height="592" rx="12" fill="#0F141A" />
+  <text x="40" y="56" font-size="34" font-weight="700">Workspace architecture</text>
+  <g>
+    <path d="M568 47H606" stroke="#8BB9E3" stroke-width="2" marker-end="url(#action)" />
+    <text x="622" y="53" font-size="17">Runs</text>
+    <path d="M818 47H856" stroke="#9FB0C3" stroke-width="2" marker-end="url(#dependency)" />
+    <text x="872" y="53" font-size="17">Depends on</text>
+    <path d="M1038 47H1076" stroke="#D97757" stroke-width="2" marker-end="url(#input)" />
+    <text x="1092" y="53" font-size="17">Supplies input</text>
+  </g>
+  <g>
+    <rect x="40" y="82" width="1200" height="98" rx="10" fill="#161D26" stroke="#58728D" stroke-width="1.5" />
+    <text x="64" y="121" font-size="21" font-weight="600" fill="#8BB9E3" font-family="Consolas, Liberation Mono, monospace">Cargo.toml</text>
+    <text x="64" y="153" font-size="18">Shared version, lints and release profile</text>
+    <path d="M558 100V162" stroke="#58728D" stroke-width="1.5" />
+    <text x="588" y="120" font-size="17" font-family="Consolas, Liberation Mono, monospace">rust-toolchain.toml</text>
+    <text x="588" y="153" font-size="17" font-family="Consolas, Liberation Mono, monospace">rustfmt.toml</text>
+    <text x="844" y="120" font-size="17" font-family="Consolas, Liberation Mono, monospace">clippy.toml</text>
+    <text x="844" y="153" font-size="17" font-family="Consolas, Liberation Mono, monospace">deny.toml</text>
+    <text x="1044" y="120" font-size="17" font-family="Consolas, Liberation Mono, monospace">Cargo.lock</text>
+    <text x="1044" y="153" font-size="17" font-family="Consolas, Liberation Mono, monospace">docs/</text>
+  </g>
+  <g>
+    <rect x="440" y="226" width="800" height="122" rx="10" fill="#161D26" stroke="#58728D" stroke-width="1.5" />
+    <text x="464" y="259" font-size="20" font-weight="600" fill="#8BB9E3" font-family="Consolas, Liberation Mono, monospace">crates/</text>
+    <text x="464" y="296" font-size="20" font-weight="600" font-family="Consolas, Liberation Mono, monospace">starter-cli</text>
+    <text x="464" y="326" font-size="18" fill="#9FB0C3">Thin binary: starter</text>
+    <path d="M662 289H822" stroke="#9FB0C3" stroke-width="2" marker-end="url(#dependency)" />
+    <text x="864" y="296" font-size="20" font-weight="600" font-family="Consolas, Liberation Mono, monospace">starter-core</text>
+    <text x="864" y="326" font-size="18" fill="#9FB0C3">Library: logic and typed errors</text>
+  </g>
+  <g>
+    <rect x="40" y="226" width="328" height="350" rx="10" fill="#161D26" stroke="#58728D" stroke-width="1.5" />
+    <text x="64" y="259" font-size="20" font-weight="600" fill="#8BB9E3" font-family="Consolas, Liberation Mono, monospace">.github/workflows/</text>
+    <text x="64" y="305" font-size="20" font-weight="600" font-family="Consolas, Liberation Mono, monospace">ci.yml</text>
+    <text x="64" y="342" font-size="18" fill="#9FB0C3">Formatting and Clippy</text>
+    <text x="64" y="371" font-size="18" fill="#9FB0C3">Tests and MSRV build</text>
+    <text x="64" y="400" font-size="18" fill="#9FB0C3">cargo-deny</text>
+    <text x="64" y="436" font-size="18" fill="#9FB0C3">License policy</text>
+    <text x="64" y="465" font-size="18" fill="#9FB0C3">Python tests</text>
+    <path d="M64 492H344" stroke="#58728D" stroke-width="1.5" />
+    <text x="64" y="532" font-size="20" font-weight="600" font-family="Consolas, Liberation Mono, monospace">upstream-watch.yml</text>
+    <text x="64" y="557" font-size="17" fill="#9FB0C3">Weekly</text>
+  </g>
+  <g>
+    <rect x="440" y="372" width="366" height="204" rx="10" fill="#161D26" stroke="#58728D" stroke-width="1.5" />
+    <text x="464" y="405" font-size="20" font-weight="600" fill="#8BB9E3" font-family="Consolas, Liberation Mono, monospace">scripts/</text>
+    <text x="782" y="404" font-size="17" text-anchor="end" fill="#9FB0C3">Python 3</text>
+    <text x="464" y="440" font-size="19" font-family="Consolas, Liberation Mono, monospace">license_policy.py</text>
+    <text x="464" y="470" font-size="19" font-family="Consolas, Liberation Mono, monospace">test_*.py</text>
+    <path d="M464 492H782" stroke="#58728D" stroke-width="1.5" />
+    <text x="464" y="532" font-size="19" font-family="Consolas, Liberation Mono, monospace">check_upstream.py</text>
+    <text x="464" y="557" font-size="17" fill="#9FB0C3">Compares tool versions</text>
+  </g>
+  <g>
+    <rect x="878" y="372" width="362" height="110" rx="10" fill="#161D26" stroke="#58728D" stroke-width="1.5" />
+    <text x="902" y="406" font-size="19" font-family="Consolas, Liberation Mono, monospace">LICENSE</text>
+    <text x="902" y="435" font-size="19" font-family="Consolas, Liberation Mono, monospace">Cargo.toml</text>
+    <text x="902" y="462" font-size="17" fill="#9FB0C3">Workspace and crate manifests</text>
+  </g>
+  <g>
+    <rect x="878" y="504" width="362" height="72" rx="10" fill="#161D26" stroke="#58728D" stroke-width="1.5" />
+    <text x="902" y="534" font-size="18" font-family="Consolas, Liberation Mono, monospace">upstream.json</text>
+    <text x="902" y="558" font-size="17" fill="#9FB0C3">Pinned tool versions</text>
+  </g>
+  <g fill="none" stroke="#8BB9E3" stroke-width="2" marker-end="url(#action)">
+    <path d="M376 298H432" />
+    <path d="M404 298V441Q404 451 414 451H432" />
+    <path d="M376 540H432" />
+  </g>
+  <circle cx="404" cy="298" r="3.5" fill="#8BB9E3" />
+  <g fill="none" stroke="#D97757" stroke-width="2" marker-end="url(#input)">
+    <path d="M496 188V218" />
+    <path d="M870 433H814" />
+    <path d="M870 540H814" />
+  </g>
+</svg>
