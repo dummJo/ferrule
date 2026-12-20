@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-labelledby="ferrule-title ferrule-desc">
+  <title id="ferrule-title">Ferrule by DummVinci</title>
+  <desc id="ferrule-desc">Three loose copper strands gather into a solid blue crimped sleeve and leave as one aligned bundle.</desc>
+  <g fill="none" stroke="#D97757" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M8 36 C26 36 32 55 52 55 H120"/>
+    <path d="M8 64 H120"/>
+    <path d="M8 92 C26 92 32 73 52 73 H120"/>
+  </g>
+  <rect x="44" y="36" width="58" height="56" rx="10" fill="#3F7FB8"/>
+  <rect x="36" y="44" width="14" height="40" rx="5" fill="#3F7FB8"/>
+  <path d="M76 44 V84" stroke="#8BB9E3" stroke-width="4" stroke-linecap="round"/>
+</svg>
