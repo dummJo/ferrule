@@ -22,7 +22,9 @@ SPEC.loader.exec_module(n)
 
 
 def copy_fixture(src, dest):
-    shutil.copytree(src, dest, dirs_exist_ok=True, ignore=shutil.ignore_patterns(*n.SKIP_DIRS))
+    # Local packaging output and editor state are absent from a fresh clone.
+    ignore = shutil.ignore_patterns(*n.SKIP_DIRS, "dist-out", ".serena")
+    shutil.copytree(src, dest, dirs_exist_ok=True, ignore=ignore)
 
 
 class Names(unittest.TestCase):
