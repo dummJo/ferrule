@@ -17,7 +17,6 @@
       --blue: #1d5784;
       --rule: #7d8e9f;
       --sleeve: #3F7FB8;
-      --copper: #D97757;
       --sans: "Avenir Next", "Segoe UI", "Helvetica Neue", "Noto Sans", sans-serif;
       --serif: "Iowan Old Style", Georgia, Cambria, serif;
       --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
@@ -59,15 +58,18 @@
     [id] { scroll-margin-top: 1.5rem; }
 
     a {
+      color: var(--blue);
+      cursor: pointer;
+      text-underline-offset: 0.23em;
+      text-decoration-thickness: 1px;
+    }
+
+    nav a, footer a, .skip {
       display: inline-flex;
       align-items: center;
       min-width: 44px;
       min-height: 44px;
       max-width: 100%;
-      color: var(--blue);
-      cursor: pointer;
-      text-underline-offset: 0.23em;
-      text-decoration-thickness: 1px;
     }
 
     a:hover { color: var(--ink); text-decoration-thickness: 2px; }
@@ -94,8 +96,10 @@
     .tagline + p { margin-top: 1.4rem; font-size: 1.1em; line-height: 1.5; }
     .permission {
       margin-top: 1.5rem;
-      padding-left: 1rem;
-      border-left: 3px solid var(--copper);
+      padding: 0.9rem 1rem;
+      border: 1px solid var(--rule);
+      border-radius: var(--radius);
+      background: var(--inset);
       font-size: 1rem;
       color: var(--muted);
       text-wrap: balance;
