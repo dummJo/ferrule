@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 490" width="1280" height="490" role="img" aria-labelledby="flow-title flow-desc" font-family="system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, &quot;Helvetica Neue&quot;, Arial, sans-serif" fill="#3B2618">
+  <title id="flow-title">Ferrule by DummVinci: work from an authorized checkout</title>
+  <desc id="flow-desc">Confirm your written permission, work from an authorized checkout, run the example CLI, and run the local checks. CI tests on Ubuntu, Windows and macOS. The public repository is not a GitHub template.</desc>
+  <!-- codex -->
+  <defs>
+    <marker id="next" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 10 5 0 10Z" fill="#2A5E90" />
+    </marker>
+  </defs>
+  <rect width="1280" height="490" rx="12" fill="#F2E6CA"/>
+  <rect x="1" y="1" width="1278" height="488" rx="12" fill="none" stroke="#C8B189" stroke-width="2"/>
+  <rect x="10" y="10" width="1260" height="470" rx="6" fill="none" stroke="#B79F78" stroke-width="1" stroke-dasharray="4 6"/>
+  <path d="M40 464 H1240 M40 460 v8 M80 460 v8 M120 460 v8 M160 460 v8 M200 460 v8 M240 460 v8 M280 460 v8 M320 460 v8 M360 460 v8 M400 460 v8 M440 460 v8 M480 460 v8 M520 460 v8 M560 460 v8 M600 460 v8 M640 460 v8 M680 460 v8 M720 460 v8 M760 460 v8 M800 460 v8 M840 460 v8 M880 460 v8 M920 460 v8 M960 460 v8 M1000 460 v8 M1040 460 v8 M1080 460 v8 M1120 460 v8 M1160 460 v8 M1200 460 v8 M1240 460 v8" fill="none" stroke="#8A6A4A" stroke-width="1" stroke-linecap="round"/>
+  <g transform="translate(1170 14) scale(0.5)"><g fill="none" stroke="#D97757" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 36 C26 36 32 55 52 55 H120"/><path d="M8 64 H120"/><path d="M8 92 C26 92 32 73 52 73 H120"/></g><rect x="44" y="36" width="58" height="56" rx="10" fill="#3F7FB8"/><rect x="36" y="44" width="14" height="40" rx="5" fill="#3F7FB8"/><path d="M76 44 V84" stroke="#8BB9E3" stroke-width="4" stroke-linecap="round"/></g>
+  <path d="M40 68 C190 61 340 75 520 66" fill="none" stroke="#8A6A4A" stroke-width="1.2" stroke-linecap="round"/>
+  <text x="40" y="56" font-size="38" font-weight="600" font-style="italic" font-family="'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif">Work from an authorized checkout</text>
+  <g>
+    <rect x="40" y="88" width="264" height="146" rx="10" fill="#EADBB8" stroke="#8A6A4A" stroke-width="1.5" />
+    <text x="60" y="125" font-size="18" fill="#9C4325" font-family="Consolas, Liberation Mono, monospace">01</text>
+    <text x="97" y="125" font-size="23" font-weight="600" font-style="italic" font-family="'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif">Check permission</text>
+    <text x="60" y="160" font-size="17" fill="#2A5E90" font-family="Consolas, Liberation Mono, monospace">Written permission</text>
+    <text x="60" y="191" font-size="18">Confirm it covers</text>
+    <text x="60" y="215" font-size="18">your planned work.</text>
+  </g>
+  <g>
+    <rect x="352" y="88" width="264" height="146" rx="10" fill="#EADBB8" stroke="#8A6A4A" stroke-width="1.5" />
+    <text x="372" y="125" font-size="18" fill="#9C4325" font-family="Consolas, Liberation Mono, monospace">02</text>
+    <text x="409" y="125" font-size="23" font-weight="600" font-style="italic" font-family="'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif">Open checkout</text>
+    <text x="372" y="160" font-size="17" fill="#2A5E90" font-family="Consolas, Liberation Mono, monospace">dummJo/ferrule</text>
+    <text x="372" y="191" font-size="18">Work from an</text>
+    <text x="372" y="215" font-size="18">authorized checkout.</text>
+  </g>
+  <g>
+    <rect x="664" y="88" width="264" height="146" rx="10" fill="#EADBB8" stroke="#8A6A4A" stroke-width="1.5" />
+    <text x="684" y="125" font-size="18" fill="#9C4325" font-family="Consolas, Liberation Mono, monospace">03</text>
+    <text x="721" y="125" font-size="23" font-weight="600" font-style="italic" font-family="'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif">Run the CLI</text>
+    <text x="684" y="160" font-size="18" fill="#2A5E90">Binary: starter</text>
+    <text x="684" y="191" font-size="18">Run the example</text>
+    <text x="684" y="215" font-size="18">with a name.</text>
+  </g>
+  <g>
+    <rect x="976" y="88" width="264" height="146" rx="10" fill="#EADBB8" stroke="#8A6A4A" stroke-width="1.5" />
+    <text x="996" y="125" font-size="18" fill="#9C4325" font-family="Consolas, Liberation Mono, monospace">04</text>
+    <text x="1033" y="125" font-size="23" font-weight="600" font-style="italic" font-family="'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif">Check changes</text>
+    <text x="996" y="160" font-size="17" fill="#2A5E90" font-family="Consolas, Liberation Mono, monospace">Local quality checks</text>
+    <text x="996" y="191" font-size="18">Run fmt, Clippy</text>
+    <text x="996" y="215" font-size="18">and workspace tests.</text>
+  </g>
+  <g>
+    <rect x="40" y="302" width="1200" height="146" rx="10" fill="#EADBB8" stroke="#8A6A4A" stroke-width="1.5" />
+    <text x="60" y="339" font-size="18" fill="#9C4325" font-family="Consolas, Liberation Mono, monospace">05</text>
+    <text x="97" y="339" font-size="23" font-weight="600" font-style="italic" font-family="'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif">CI</text>
+    <text x="596" y="338" text-anchor="end" font-size="16" fill="#5C4230">Pushes to main, pull requests and weekly runs</text>
+    <text x="60" y="382" font-size="18" fill="#2A5E90">Checks</text>
+    <text x="188" y="382" font-size="17" font-family="Consolas, Liberation Mono, monospace">fmt</text>
+    <text x="243" y="382" font-size="17" font-family="Consolas, Liberation Mono, monospace">clippy</text>
+    <text x="328" y="382" font-size="17" font-family="Consolas, Liberation Mono, monospace">tests</text>
+    <text x="407" y="382" font-size="17" font-family="Consolas, Liberation Mono, monospace">cargo-deny</text>
+    <text x="551" y="382" font-size="17" font-family="Consolas, Liberation Mono, monospace">MSRV</text>
+    <text x="60" y="421" font-size="18" fill="#2A5E90">Tests on</text>
+    <text x="188" y="421" font-size="18">Ubuntu</text>
+    <text x="328" y="421" font-size="18">Windows</text>
+    <text x="488" y="421" font-size="18">macOS</text>
+  </g>
+  <g fill="none" stroke="#2A5E90" stroke-width="2" marker-end="url(#next)">
+    <path d="M312 161H344" />
+    <path d="M624 161H656" />
+    <path d="M936 161H968" />
+  </g>
+</svg>

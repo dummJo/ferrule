@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F4EAD2">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1D150F">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+  <title>Ferrule by DummVinci</title>
+  <meta name="description" content="Ferrule by DummVinci is a Rust workspace starter with a core library, a command-line interface and a generator that starts a new program's local repository. Use requires prior written permission.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Ferrule by DummVinci">
+  <meta property="og:description" content="A tidy Rust workspace for starting new programs. Public repository, proprietary license, written permission required.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='24' fill='%23F2E6CA'/%3E%3Cg fill='none' stroke='%23D97757' stroke-width='6' stroke-linecap='round'%3E%3Cpath d='M8 36 C26 36 32 55 52 55 H120'/%3E%3Cpath d='M8 64 H120'/%3E%3Cpath d='M8 92 C26 92 32 73 52 73 H120'/%3E%3C/g%3E%3Crect x='44' y='36' width='58' height='56' rx='10' fill='%233F7FB8'/%3E%3Crect x='36' y='44' width='14' height='40' rx='5' fill='%233F7FB8'/%3E%3C/svg%3E">
+  <style>
+    /* Ferrule by DummVinci. Codex theme: parchment and walnut, iron-gall ink, the brand mark as the only colour. */
+    :root {
+      color-scheme: light dark;
+      --paper: #F4EAD2;
+      --leaf: #EBDDBB;
+      --ink: #3B2618;
+      --muted: #5C4230;
+      --link: #2A5E90;
+      --warm: #9C4325;
+      --rule: #8A6A4A;
+      --hair: #C8B189;
+      --guide: #B79F78;
+      --strand: #D97757;
+      --sleeve: #3F7FB8;
+      --crimp: #8BB9E3;
+      --action: #3B2618;
+      --action-ink: #F4EAD2;
+      --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+      --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      --radius: 6px;
+      --measure: 46rem;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --paper: #1D150F;
+        --leaf: #2A1F16;
+        --ink: #F2E6CA;
+        --muted: #CDB88F;
+        --link: #8BB9E3;
+        --warm: #E9916C;
+        --rule: #8A6F52;
+        --hair: #4A3829;
+        --guide: #4A3829;
+        --action: #F2E6CA;
+        --action-ink: #1D150F;
+      }
+    }
+
+    * { box-sizing: border-box; }
+    html { overflow-x: clip; }
+
+    body {
+      width: min(92%, 70rem);
+      margin: 0 auto;
+      overflow-x: clip;
+      background: var(--paper);
+      color: var(--ink);
+      font: clamp(1.0625rem, 1rem + 0.3vw, 1.1875rem)/1.62 var(--serif);
+      overflow-wrap: anywhere;
+    }
+
+    html { background: var(--paper); }
+    h1, h2, h3, p, dl, dd, figure, pre { margin: 0; }
+    h1, h2, h3 { font-weight: 600; font-style: italic; line-height: 1.15; text-wrap: balance; overflow-wrap: break-word; min-width: 0; }
+    h2 { font-size: clamp(1.6rem, 3.6vw, 2.05rem); letter-spacing: -0.01em; }
+    h3 { font-size: 1.3rem; margin: 2.1rem 0 0.6rem; }
+    p, figcaption, li { max-width: 65ch; text-wrap: pretty; }
+    p + p, li + li, ul + p, ol + p, p + ul, p + ol { margin-top: 0.85em; }
+    ul, ol { margin: 1em 0 0; padding-left: 1.25em; }
+    li::marker { color: var(--warm); }
+    [id] { scroll-margin-top: 1.5rem; }
+
+    a { color: var(--link); text-underline-offset: 0.23em; text-decoration-thickness: 1px; }
+    a:hover { color: var(--ink); text-decoration-thickness: 2px; }
+    a:active { color: var(--ink); text-decoration-style: dashed; }
+    :focus-visible { outline: 3px solid var(--link); outline-offset: 4px; }
+
+    nav a, footer a, .home, .skip, .action {
+      display: inline-flex;
+      align-items: center;
+      min-width: 44px;
+      min-height: 44px;
+      max-width: 100%;
+    }
+
+    .skip { position: absolute; top: 0.75rem; padding: 0 0.8rem; background: var(--paper); }
+    .skip:not(:focus) { clip-path: inset(50%); }
+
+    header, nav, footer { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; }
+    header { padding: 1.1rem 0 0.9rem; border-bottom: 1px solid var(--hair); gap: 0.4rem 1.5rem; }
+    .home { gap: 0.5rem; text-decoration: none; color: var(--ink); font-style: italic; font-weight: 600; font-size: 1.4rem; line-height: 1; }
+    .home svg { flex: none; width: 2.75rem; height: auto; }
+    .home span { padding-bottom: 0.1rem; }
+    nav { gap: 0 1.5rem; font-size: 1rem; }
+
+    .opening {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.8fr);
+      align-items: center;
+      gap: clamp(1.5rem, 5vw, 4rem);
+      padding: clamp(2rem, 5vw, 3.5rem) 0 clamp(2.4rem, 6vw, 4rem);
+    }
+
+    h1 { font-size: clamp(4.1rem, 13vw, 8rem); line-height: 0.95; letter-spacing: -0.04em; font-weight: 600; }
+    .byline { margin-top: 0.7rem; font-size: clamp(1.2rem, 3.2vw, 1.75rem); font-style: italic; color: var(--muted); }
+    .rule { display: block; width: min(100%, 24rem); height: 0.6rem; margin: 0.85rem 0 0; overflow: visible; }
+    .rule path { fill: none; stroke: var(--rule); stroke-width: 1.2; stroke-linecap: round; }
+    .tagline { margin-top: 1.2rem; font-size: clamp(1.3rem, 2.6vw, 1.65rem); line-height: 1.35; font-style: italic; max-width: 26ch; }
+
+    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.5rem; margin-top: 1.5rem; }
+    .action {
+      justify-content: center;
+      padding: 0 1.4rem;
+      border: 1px solid var(--action);
+      border-radius: var(--radius);
+      background: var(--action);
+      color: var(--action-ink);
+      font-weight: 600;
+      text-decoration: none;
+      transition: background-color 120ms ease, color 120ms ease;
+    }
+
+    .action:hover { background: transparent; color: var(--action); }
+    .action:active { transform: translateY(1px); }
+    .action:focus-visible { outline-color: var(--link); }
+
+    .permission {
+      margin-top: 1.6rem;
+      padding: 0.85rem 1rem;
+      border: 1px solid var(--rule);
+      outline: 1px solid var(--hair);
+      outline-offset: 3px;
+      border-radius: var(--radius);
+      background: var(--leaf);
+      font-size: 1rem;
+      color: var(--muted);
+      max-width: 48ch;
+      text-wrap: balance;
+    }
+
+    .permission strong { color: var(--ink); }
+
+    .study { width: 100%; height: auto; max-width: 25rem; justify-self: center; overflow: visible; }
+    .study .ink { fill: none; stroke: var(--ink); stroke-width: 2.2; }
+    .study .fine { fill: none; stroke: var(--rule); stroke-width: 1.2; }
+    .study .guide { fill: none; stroke: var(--guide); stroke-width: 1; stroke-dasharray: 4 6; }
+    .strands { fill: none; stroke: var(--strand); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+    .sleeve { fill: var(--sleeve); }
+    .crimp { fill: none; stroke: var(--crimp); stroke-width: 4; stroke-linecap: round; }
+    .study text { fill: var(--muted); font: italic 0.95rem var(--serif); text-anchor: middle; }
+    .draw { stroke-dasharray: 1; animation: draw 1.5s ease-in-out backwards; }
+    .draw.late { animation-delay: 0.6s; }
+    .settle { animation: settle 0.9s ease-out 1.1s backwards; }
+    @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+    @keyframes settle { from { opacity: 0; } to { opacity: 1; } }
+
+    main { counter-reset: folio; }
+    section { display: grid; grid-template-columns: minmax(0, 13rem) minmax(0, var(--measure)); column-gap: 3rem; padding-top: clamp(2rem, 5vw, 3rem); border-top: 1px solid var(--hair); }
+    section + section { margin-top: clamp(2rem, 5vw, 3rem); }
+    section > h2 { grid-column: 1; align-self: start; position: sticky; top: 1.25rem; counter-increment: folio; }
+    section > h2::before { content: counter(folio, upper-roman) ". "; color: var(--warm); font-weight: 400; }
+    section > :not(h2) { grid-column: 2; }
+    section > h2 + * { margin-top: 0; }
+    section > h3:first-of-type { margin-top: 1.4rem; }
+
+    .sequence {
+      display: block;
+      width: 100%;
+      height: clamp(12rem, 31vw, 14rem);
+      background: var(--leaf);
+      border: 1px solid var(--hair);
+      border-radius: var(--radius);
+      text-anchor: middle;
+      font: 600 min(4vw, 1.125rem) var(--mono);
+      fill: var(--ink);
+    }
+
+    .sequence .role { font: italic 400 min(3.8vw, 1rem) var(--serif); fill: var(--muted); }
+    .sequence .message { font-weight: 400; fill: var(--link); }
+    .sequence line { stroke: var(--sleeve); stroke-width: 2; }
+    .sequence .rail { stroke-width: 8; stroke-linecap: round; }
+    .sequence path { fill: var(--sleeve); }
+    .call { transform: translate(79%, 55%); }
+    .return { transform: translate(21%, 81%); }
+    figcaption { margin-top: 1rem; }
+
+    code, pre, samp { font-family: var(--mono); }
+    time { white-space: nowrap; }
+    code { font-size: 0.88em; }
+    figcaption code, p code, li code, dd code { overflow-wrap: anywhere; }
+    pre {
+      min-height: 44px;
+      margin: 0.85rem 0 1.3rem;
+      padding: 0.85rem 1rem;
+      border: 1px solid var(--hair);
+      border-radius: var(--radius);
+      background: var(--leaf);
+      font-size: clamp(0.875rem, 2.4vw, 1rem);
+      line-height: 1.65;
+      white-space: pre;
+      overflow-x: auto;
+    }
+
+    pre code, td code { font-size: inherit; }
+    samp, dt, th code { color: var(--link); }
+    .source, caption { color: var(--muted); font-size: 0.95rem; }
+
+    dl { margin-top: 1.4rem; }
+    dl div { display: grid; grid-template-columns: 15rem 1fr; gap: 1.4rem; }
+    dl div + div { margin-top: 1.15rem; }
+    dt { font-size: 1rem; font-weight: 600; }
+    dd { font-size: 1.02rem; }
+
+    table { border-collapse: collapse; table-layout: fixed; width: 100%; margin: 1.25rem 0; text-align: left; font-size: 1rem; border-top: 2px solid var(--rule); border-bottom: 2px solid var(--rule); }
+    caption { text-align: left; padding-bottom: 0.65rem; }
+    th, td { padding: 0.8rem 0; vertical-align: top; border-bottom: 1px solid var(--hair); }
+    tr:last-child > * { border-bottom: 0; }
+    th:first-child { width: 5.4rem; padding-right: 0.5rem; }
+    td { font-size: 0.9rem; }
+    td code { display: block; }
+    td code + code { margin-top: 0.4rem; }
+    footer { margin-top: 3.5rem; padding: 1.2rem 0 2.5rem; border-top: 1px solid var(--hair); gap: 0 1.5rem; justify-content: flex-start; }
+
+    @media (max-width: 62rem) {
+      section { display: block; }
+      section > h2 { position: static; margin-bottom: 1rem; }
+      .opening { grid-template-columns: minmax(0, 1fr); }
+      .study { max-width: 17rem; justify-self: start; order: -1; }
+    }
+
+    @media (max-width: 43rem) {
+      nav { width: 100%; column-gap: 0.65rem; font-size: 0.9375rem; }
+      pre { margin-inline: -2.5vw; padding-inline: 2.5vw; }
+      dl div { grid-template-columns: 1fr; gap: 0.18rem; }
+      th:first-child { width: 4.6rem; }
+      footer { flex-direction: column; align-items: start; }
+    }
+
+    @media (max-width: 23rem) {
+      nav { display: grid; grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .draw, .settle { animation: none; }
+      .action { transition: none; }
+      .action:active { transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header id="top">
+    <a class="home" href="#top" aria-label="Ferrule by DummVinci, top of page"><svg viewBox="0 0 128 128" aria-hidden="true" focusable="false"><g class="strands"><path d="M8 36 C26 36 32 55 52 55 H120"/><path d="M8 64 H120"/><path d="M8 92 C26 92 32 73 52 73 H120"/></g><rect class="sleeve" x="44" y="36" width="58" height="56" rx="10"/><rect class="sleeve" x="36" y="44" width="14" height="40" rx="5"/><path class="crimp" d="M76 44 V84"/></svg><span>Ferrule</span></a>
+    <nav aria-label="On this page">
+      <a href="#start">New program</a>
+      <a href="#gates">Quality gates</a>
+      <a href="#protection">Protection</a>
+      <a href="#license">License</a>
+      <a href="#status">Status</a>
+    </nav>
+  </header>
+
+  <main id="content" tabindex="-1">
+    <div class="opening">
+      <div>
+        <h1 aria-label="Ferrule by DummVinci">Ferrule</h1>
+        <p class="byline" aria-hidden="true">by DummVinci</p>
+        <svg class="rule" viewBox="0 0 384 10" aria-hidden="true" focusable="false"><path d="M2 5 C120 -1 250 9 382 4"/></svg>
+        <p class="tagline">A tidy Rust workspace for starting new programs.</p>
+        <div class="actions">
+          <a class="action" href="#start">Start a new program</a>
+          <a href="#license">Read the license first</a>
+        </div>
+        <p class="permission">The repository is public so anyone can read it. <strong>It is not open source.</strong> You need prior written permission from dummJo to use Ferrule.</p>
+      </div>
+      <svg class="study" viewBox="0 0 400 400" role="img" aria-labelledby="study-title" aria-describedby="study-desc">
+        <title id="study-title">Ferrule by DummVinci</title>
+        <desc id="study-desc">A study in the DummVinci codex style: three loose copper strands gather into a blue crimped sleeve and leave as one aligned bundle, drawn inside a circle and a square above a ruler.</desc>
+        <path class="guide" d="M200 18 V382 M18 200 H382"/>
+        <path class="ink draw" pathLength="1" d="M350 200 A150 150 0 1 1 50 200 A150 150 0 1 1 350 200"/>
+        <path class="fine draw late" pathLength="1" d="M94 94 H306 V306 H94 Z"/>
+        <path class="guide" d="M94 200 L200 94 L306 200 L200 306 Z"/>
+        <g class="settle" transform="translate(78.4 78.4) scale(1.9)">
+          <g class="strands"><path d="M8 36 C26 36 32 55 52 55 H120"/><path d="M8 64 H120"/><path d="M8 92 C26 92 32 73 52 73 H120"/></g>
+          <rect class="sleeve" x="44" y="36" width="58" height="56" rx="10"/>
+          <rect class="sleeve" x="36" y="44" width="14" height="40" rx="5"/>
+          <path class="crimp" d="M76 44 V84"/>
+        </g>
+        <path class="fine draw late" pathLength="1" d="M94 338 H306 M94 334 v8 M120 334 v8 M146 334 v8 M172 334 v8 M198 334 v8 M224 334 v8 M250 334 v8 M276 334 v8 M302 334 v8"/>
+        <text class="settle" x="200" y="372">three strands, one end</text>
+      </svg>
+    </div>
+
+    <section>
+      <h2 id="design">How it is put together</h2>
+      <p>Ferrule is a starter, not a finished program. It pairs a core library with a thin command-line interface in one Cargo workspace, and it includes a script that starts the repository of the next program from it.</p>
+      <figure>
+        <svg class="sequence" role="img" aria-labelledby="call-title" aria-describedby="call-desc">
+          <title id="call-title">A call from starter-cli to starter-core</title>
+          <desc id="call-desc">The starter binary passes a name to greet in the library. The library returns a Result containing either a greeting or an error.</desc>
+          <text x="21%" y="16%">starter-cli</text>
+          <text x="79%" y="16%">starter-core</text>
+          <g class="role">
+            <text x="21%" y="28%">starter binary</text>
+            <text x="79%" y="28%">Rust library</text>
+          </g>
+          <line class="rail" x1="21%" x2="21%" y1="38%" y2="89%"/>
+          <line class="rail" x1="79%" x2="79%" y1="38%" y2="89%"/>
+          <g class="message">
+            <text x="50%" y="49%">greet(name)</text>
+            <line x1="21%" x2="79%" y1="55%" y2="55%"/>
+            <path class="call" d="M-4 0 L-17 -6 V6 Z"/>
+            <text x="50%" y="75%">Result</text>
+            <line x1="79%" x2="21%" y1="81%" y2="81%" stroke-dasharray="6 5"/>
+            <path class="return" d="M4 0 L17 -6 V6 Z"/>
+          </g>
+        </svg>
+        <figcaption>The <code>starter</code> binary in <code>starter-cli</code> reads a name and calls <code>greet</code> in <code>starter-core</code>. The library trims the name and returns a greeting or an <code>EmptyName</code> error. The CLI prints the result.</figcaption>
+      </figure>
+
+      <h3>Run the example</h3>
+      <p>From the repository root, pass a name to the sample program:</p>
+      <pre role="group" tabindex="0" aria-label="Greeting command and standard output"><code>cargo run -p starter-cli --locked -- Jo</code>
+<samp>Hello, Jo!</samp></pre>
+      <p>A blank name produces this message on standard error and an exit status of 1:</p>
+      <pre role="group" tabindex="0" aria-label="Blank name command and error output"><code>cargo run -q -p starter-cli --locked -- " "</code>
+<samp>Error: name must not be empty</samp></pre>
+      <p class="source"><code>README.md</code> records both outputs from a fresh clone, run on Windows 11 with rustc 1.99.1 on <time datetime="2026-12-20">2026-12-20</time>.</p>
+    </section>
+
+    <section>
+      <h2 id="contents">What is in it</h2>
+      <p>Version 0.1.0 requires Rust 1.97 or later. Both crates inherit <code>publish = false</code> from the workspace, so nothing is published on crates.io.</p>
+      <dl>
+        <div>
+          <dt><code>crates/starter-core</code></dt>
+          <dd>The library defines typed errors with <code>thiserror</code>. Unit tests cover whitespace and blank names.</dd>
+        </div>
+        <div>
+          <dt><code>crates/starter-cli</code></dt>
+          <dd>The CLI uses <code>clap</code> to parse arguments. An integration test runs the compiled binary.</dd>
+        </div>
+        <div>
+          <dt><code>Cargo.toml</code></dt>
+          <dd>The root manifest sets the shared version, lints and release profile. It forbids <code>unsafe_code</code> and sets Clippy’s <code>all</code> and <code>pedantic</code> groups to warnings. CI treats warnings as errors.</dd>
+        </div>
+        <div>
+          <dt><code>deny.toml</code></dt>
+          <dd><code>cargo-deny</code> checks advisories and yanked crates, and limits dependency licenses and sources.</dd>
+        </div>
+        <div>
+          <dt><code>scripts/new-from-starter.py</code></dt>
+          <dd>The generator starts a new program’s local Git repository from the committed files of a Ferrule checkout, renames the workspace and runs the checks.</dd>
+        </div>
+        <div>
+          <dt><code>scripts/rust_only_guard.py</code></dt>
+          <dd>The language guard fails if <code>crates/</code> holds sources in another language, a build script that calls a compiler, a <code>-sys</code> or similar native-binding dependency, <code>extern "C"</code> or an edition other than 2024. It is a heuristic, not proof.</dd>
+        </div>
+        <div>
+          <dt><code>scripts/license_policy.py</code></dt>
+          <dd>The license guard checks the required clauses in <code>LICENSE</code> and the license settings in the Cargo manifests.</dd>
+        </div>
+        <div>
+          <dt><code>scripts/check_upstream.py</code></dt>
+          <dd>The upstream check compares the tool versions in <code>upstream.json</code> with their registries and checks for changes to the repositories or licenses.</dd>
+        </div>
+        <div>
+          <dt><code>scripts/package_release.py</code></dt>
+          <dd>The packager builds a locked release with path remapping, scans an allowlist of files and writes a local ZIP with checksums. It uploads nothing.</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section>
+      <h2 id="start">Start a new program</h2>
+      <p>Programs made from Ferrule must be Rust programs. Only the tools and tests in <code>scripts/</code> use Python 3, with the standard library alone. You need Python 3.11 or later for the generator and the full local checks, not to build a program. The generator also needs Git, Cargo with rustfmt and Clippy, and a configured Git author identity for the local commit.</p>
+
+      <h3>Copy a local checkout (the default)</h3>
+      <p>With written permission, run these commands from the root of a Ferrule checkout. The name is lowercase kebab-case, starts with a letter and has at most 40 characters.</p>
+      <pre role="group" tabindex="0" aria-label="Preview, then create, a new program from the local checkout"><code>python scripts/new-from-starter.py my-tool --local-only --source-dir . --dry-run
+python scripts/new-from-starter.py my-tool --local-only --source-dir .</code></pre>
+      <p>The dry run prints the plan. It clones nothing, creates no folder and runs no Cargo command.</p>
+      <p><code>--source-dir</code> clones the committed <code>HEAD</code> of that checkout. Staged and unstaged edits, untracked files and <code>target/</code> output are not copied, and the source is not changed. <code>--local-only</code> keeps the run off GitHub: Cargo runs with <code>--offline</code>, so cache the dependencies first, and <code>gh</code> is not needed.</p>
+      <p>A run does the following, in order:</p>
+      <ol>
+        <li>It clones the committed files into a new folder next to the checkout, or into the folder given with <code>--parent</code>. It never overwrites an existing target.</li>
+        <li>It discards the source’s Git history and remote, and starts a new repository.</li>
+        <li>It renames the crates to <code>my-tool-core</code> and <code>my-tool-cli</code>, and the binary to <code>my-tool</code>.</li>
+        <li>It checks the license and the program language.</li>
+        <li>It formats the code and checks the format. Then it runs Clippy with warnings as errors and the tests, both with <code>--locked</code>.</li>
+        <li>It makes one local commit and no remote. Nothing is pushed.</li>
+      </ol>
+
+      <h3>Clone the public repository instead</h3>
+      <p>Without a local source, the same command clones <code>dummJo/ferrule</code> over HTTPS and still creates only a local repository.</p>
+      <pre role="group" tabindex="0" aria-label="Create a new program from the public repository"><code>python scripts/new-from-starter.py my-tool</code></pre>
+
+      <h3>GitHub repository creation is opt-in</h3>
+      <p>The generator never pushes. <code>--create-remote</code> asks it to create an empty GitHub repository after the local commit and set it as <code>origin</code>. It needs a signed-in <code>gh</code> and a typed confirmation of <code>owner/name</code>.</p>
+      <p>Ferrule is public but is not a GitHub template repository, so there is no <strong>Use this template</strong> button. Cloning and forking remain available, as for any public repository. The button is a shortcut, not a license control. <code>--method template</code> is for another source that is already marked as a template, and it refuses Ferrule.</p>
+      <p>A new program does not inherit the Ferrule name, the mark or this page. It keeps <code>LICENSE</code> with its written-permission terms, and <code>NOTICE</code> with the source header lines that record authorship. See <code>docs/NEW-PROGRAM.md</code> for the full procedure.</p>
+    </section>
+
+    <section>
+      <h2 id="gates">Quality gates</h2>
+      <p>The jobs in <code>.github/workflows/ci.yml</code> include a test matrix for Linux (Ubuntu), Windows and macOS. The <code>msrv</code> job checks the minimum Rust version in the root manifest.</p>
+      <table>
+        <caption>Local commands for each CI job, as listed in <code>README.md</code></caption>
+        <thead>
+          <tr><th scope="col">CI job</th><th scope="col">Local command</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row"><code>check</code></th>
+            <td>
+              <code>cargo fmt --all --check</code>
+              <code>cargo clippy --workspace --all-targets --all-features --locked -- -D warnings</code>
+            </td>
+          </tr>
+          <tr>
+            <th scope="row"><code>test</code></th>
+            <td><code>cargo test --workspace --locked</code></td>
+          </tr>
+          <tr>
+            <th scope="row"><code>msrv</code></th>
+            <td><code>cargo +1.97 check --workspace --all-targets --all-features --locked</code></td>
+          </tr>
+          <tr>
+            <th scope="row"><code>scripts</code></th>
+            <td>
+              <code>python scripts/license_policy.py</code>
+              <code>python scripts/rust_only_guard.py</code>
+              <code>python -m unittest discover -s scripts -p "test_*.py"</code>
+            </td>
+          </tr>
+          <tr>
+            <th scope="row"><code>deny</code></th>
+            <td><code>cargo deny check</code></td>
+          </tr>
+        </tbody>
+      </table>
+      <p>The workflow adds <code>--all-features</code> to the test command and calls Python as <code>python3</code>. The local <code>deny</code> check needs <code>cargo-deny</code>, installed with <code>cargo install cargo-deny --locked</code>.</p>
+      <p>A separate workflow, <code>.github/workflows/upstream-watch.yml</code>, schedules the upstream check weekly. A failed lookup alone gives <code>UNKNOWN</code>, not a finding. See <code>docs/TOOLS.md</code>.</p>
+    </section>
+
+    <section>
+      <h2 id="protection">Protection and its limits</h2>
+      <p>The release profile and the repository rules reduce what a build gives away by accident. They do not stop anyone from analyzing it. Published source and compiled Rust binaries can be studied with ordinary tools.</p>
+      <ul>
+        <li>In <code>Cargo.toml</code>, <code>strip = "symbols"</code> requests symbol stripping and <code>debug = false</code> disables Rust debug information. Readable names and a separate MSVC PDB file can remain. <code>lto = "thin"</code>, <code>codegen-units = 1</code> and <code>panic = "abort"</code> affect optimization and panics, not access. A panic message can still contain a path.</li>
+        <li><code>python scripts/package_release.py</code> remaps the workspace, Cargo home and sysroot paths, scans the allowlisted files and writes a local ZIP. In a local measurement on Windows 11 with rustc 1.99.1 (<code>x86_64-pc-windows-msvc</code>), the executable held 46 occurrences of the home directory path before remapping and none after. Ten symbol-like strings remained. The scan can miss secrets and can flag harmless data. The checksums show that a package matches its list, not who made it, and no signed release exists yet (<code>docs/AUTHENTICITY.md</code>).</li>
+        <li>For <code>git archive</code>, <code>.gitattributes</code> marks <code>.github/</code>, <code>AGENTS.md</code>, <code>CLAUDE.md</code> and <code>upstream.json</code> as <code>export-ignore</code>. That does not limit <code>git clone</code>, GitHub’s web view, the API or forks. Whether GitHub’s source ZIP and tarball downloads follow it is not verified.</li>
+      </ul>
+      <p>What limits use is the license, control over who can see the repository and who receives binaries, and keeping secrets out of anything you ship. The measurement method and the release checklist are in <code>docs/DISTRIBUTION.md</code> and <code>docs/PROTECTION.md</code>.</p>
+    </section>
+
+    <section>
+      <h2 id="license">License and permission</h2>
+      <p>Ferrule is made by DummVinci for its own programs and for people to whom it has given written permission. Copyright (c) 2026 dummJo. The authoritative terms are in <code>LICENSE</code>, the <strong>DummVinci Proprietary License (Written Permission Required)</strong>.</p>
+      <p>Subject to sections 5 to 8 of <code>LICENSE</code>, any use, copying, modification, distribution or creation of derivative works requires prior written permission from dummJo. The permission must be signed or sent by dummJo and name the recipient, scope and period. Using, downloading, cloning or forking the code, the repository being public, or a missing reply is not permission, and dummJo may refuse a request without giving a reason. Use the contact details on the DummVinci profile to ask. <code>docs/PERMISSION.md</code> describes what a request should contain.</p>
+      <p>The license neither removes nor extends the rights to view and fork the repository within GitHub under GitHub’s Terms of Service. A fork does not grant permission to use the software outside GitHub.</p>
+      <p>The license prohibits reverse engineering to the extent applicable law allows. Rights that cannot be waived by contract remain intact. Third-party components keep their own licenses.</p>
+      <p>The proprietary license applies from commit <code>0843b72</code> onwards. Earlier commits through <code>f7b2c2c</code> and the copies already received remain under the MIT license for those versions. No rights already received for them are withdrawn.</p>
+    </section>
+
+    <section>
+      <h2 id="status">Status and limits</h2>
+      <p><a href="https://github.com/dummJo/ferrule/actions/runs/50626433050">CI run 50626433050</a> passed all seven jobs on commit <code>647034b</code>, a run created on <time datetime="2026-12-20">2026-12-20</time>. That run covers this commit only. Later commits, including the one that added the language guard to the <code>scripts</code> job, are not covered by it, and this page does not claim that the current head passes.</p>
+      <ul>
+        <li>Local tests simulate the GitHub calls of the generator with a fake <code>gh</code>. Repository creation has not been tested against GitHub.</li>
+        <li>Actions follow tags or branches rather than fixed commits. The floating <code>stable</code> Rust toolchain can also introduce new warnings that fail the checks without a source change.</li>
+        <li><code>SECURITY.md</code> records that GitHub private vulnerability reporting and secret scanning were not enabled when the owner checked on <time datetime="2026-12-20">2026-12-20</time>. Reports go to the contact on the owner’s profile.</li>
+        <li>The language guard is a heuristic. The Python tooling is part of this repository, so Ferrule itself is not written in one language. <code>docs/LANGUAGE-POLICY.md</code> has the measurements.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    <a href="https://github.com/dummJo/ferrule">Ferrule on GitHub</a>
+    <a href="https://github.com/dummJo">DummVinci profile</a>
+    <a href="#top">Back to top</a>
+  </footer>
+</body>
+</html>

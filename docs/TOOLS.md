@@ -1,6 +1,7 @@
 # External tools
 
-Both tools are third party. This template only tracks them in `upstream.json`; it does not vendor their code.
+All tools below are third party; this repository does not vendor their code. The first two are tracked in
+`upstream.json`. Rattle is only described, not tracked (see its section for why).
 
 ## rust-anything (`erkamyaman/rust-anything`, MIT)
 
@@ -21,6 +22,34 @@ Legal boundary (from the project's own `DISCLAIMER.md`): lawful analysis only, o
 to examine. It does not support circumventing DRM or license checks, game cheats, auth bypass, or copying
 proprietary code. Using REA to learn how something works and then writing your own implementation is different from
 copying protected code or assets; check the license and local law of the software you analyze before you start.
+
+## Rattle (optional experiment)
+
+`anthropics/rattle` is a Rust-like, dependently typed language with machine-checked proofs, from Anthropic. It is
+**not** used by this repository and **not** installed. The program in `crates/` stays Rust (`docs/LANGUAGE-POLICY.md`).
+Read this section before anyone proposes it.
+
+Checked read-only on 2026-12-20 (`gh api repos/anthropics/rattle`, `gh repo view anthropics/rattle`, the repository
+README; the source tree was not cloned and nothing was built):
+
+| Fact | What was seen |
+| --- | --- |
+| License | Apache-2.0 (GitHub reports `Apache-2.0`; the README adds "except where a folder's `NOTICE` or license file says otherwise", which was not checked folder by folder). This is a different license from this repository's `LICENSE`; it applies to Rattle only, and no Rattle code is copied here. |
+| Status | The README opens with "Research preview. Not maintained and not accepting contributions." The repository was not archived on that date; it was created 2026-12-17 and last pushed 2026-12-17. |
+| Releases | None: no GitHub release and no tag. |
+| Security | The README warns that Rattle "is not security audited" and should not be used for deployment or for verifying untrusted or malicious code, and says it has known holes. |
+| Platform | "We currently only support x86-64 Linux with no glibc." Nothing else is supported. |
+| Build and packages | Built from source and "driven by Bazel"; "doesn't provide any package registry". |
+
+Boundaries here: Rattle is not used in the build, in CI or in the generator, it is not a dependency, and the guard
+treats its sources like any other non-Rust source in `crates/` (it fails). A trial, if dummJo wants one, belongs in a
+separate directory outside this repository, on an x86-64 Linux machine, with no confidential code, and starts with
+reading its threat model.
+
+It is not in `upstream.json` on purpose. `scripts/check_upstream.py` evaluates packages on crates.io or npm; a source
+only project with no release has no such lookup, so a pin would end `UNKNOWN` on every run (`--strict` exit 2, the
+weekly workflow failing without an issue). Teaching the script a third kind of upstream for a tool this repository does
+not use, and that says it is unmaintained, would add code and a weekly signal nobody can act on.
 
 ## Staying current
 

@@ -3,13 +3,33 @@
 Things found in review that are not fixed, or fixed only in part, with the reason. Each says what is proven and what
 is only suspected.
 
-## CI has never run on GitHub Actions
+<!-- template-only:start -->
+## CI history
 
-Fact: the repository's Actions could not run (billing). Everything in `.github/workflows/` was checked by reading it,
-by running the same commands locally, and for the upstream watch by executing its shell steps against a fake `gh`.
-Not verified on a runner: that `python3` is on `ubuntu-latest` (expected, not tested here), the
-`dtolnay/rust-toolchain@master` + `toolchain:` input form of the `msrv` job, and the action versions themselves.
-Treat the first real run as the real test.
+[Run 50626433050](https://github.com/dummJo/ferrule/actions/runs/50626433050) succeeded on commit `647034b`.
+This records a run of the CI workflow, not of the separate weekly upstream watch.
+
+<!-- template-only:end -->
+
+<!-- template-only:start -->
+## Signed releases are not active
+
+Fact: no signing key is configured or published for the repository, and there are no tags or releases (checked
+2026-12-20, see [AUTHENTICITY.md](AUTHENTICITY.md)). Until the author sets one up, a package can be checked for
+integrity with `SHA256SUMS` but not tied to a publisher. This does not show that the author has no key.
+
+## No DummVinci monogram in the footer
+
+`dummJo/dummvinci_logo` holds only a one-line README (commit `9a210dc`), so there is no monogram or wordmark to take
+and no stated terms of use. None was invented. The README footer is a text credit and links to `LICENSE` and `NOTICE`.
+
+## README flow picture stops at the checks
+
+`assets/art/flow-*.svg` shows permission, checkout, CLI, local checks and CI. It does not draw the generator. The
+generator flow is the text diagram under "Start a new program". The pictures are static, and their text is small on a
+phone: each has a full-size link and a text equivalent next to it.
+
+<!-- template-only:end -->
 
 ## Third-party actions are pinned by tag, not by commit SHA
 

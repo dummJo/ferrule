@@ -1,3 +1,4 @@
+// Copyright (c) 2026 dummJo / DummVinci. All rights reserved. See LICENSE and NOTICE.
 //! Core logic lives here so the CLI stays a thin shell and the logic stays testable.
 
 use thiserror::Error;

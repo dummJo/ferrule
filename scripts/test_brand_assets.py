@@ -89,5 +89,62 @@ class FerruleSvg(unittest.TestCase):
         self.assertNotIn(b"\r", self.raw)
 
 
+ART_DIR = Path(__file__).resolve().parent.parent / "assets" / "art"
+ART_ALLOWED = ALLOWED | {"circle", "marker", "defs", "text"}
+ART_FORBIDDEN = FORBIDDEN - {"text"}
+
+
+class ReadmeArt(unittest.TestCase):
+    """The README illustrations are shown through <img>, so they must be static and self-contained."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.files = sorted(ART_DIR.glob("*.svg"))
+
+    def test_eight_files_light_and_dark(self):
+        names = {p.name for p in self.files}
+        want = {f"{kind}-{theme}.svg" for kind in ("architecture", "flow", "hero", "license") for theme in ("dark", "light")}
+        self.assertEqual(names, want)
+
+    def test_static_and_self_contained(self):
+        for path in self.files:
+            raw = path.read_bytes()
+            text = raw.decode("utf-8")
+            root = ET.fromstring(raw)
+            self.assertEqual(root.tag, f"{{{SVG_NS}}}svg", path.name)
+            for bad in ("<!DOCTYPE", "<!ENTITY", "<?xml-stylesheet", "@import", "data:", "javascript:"):
+                self.assertNotIn(bad, text, path.name)
+            self.assertEqual(re.findall(r"https?://[^\"'\s<)]+", text), [SVG_NS], path.name)
+            self.assertNotIn("href", text, path.name)
+            for ref in re.findall(r"url\(([^)]*)\)", text):
+                self.assertTrue(ref.startswith("#"), f"{path.name}: non-local url({ref})")
+            for el in root.iter():
+                name = local(el.tag)
+                self.assertNotIn(name, ART_FORBIDDEN, path.name)
+                self.assertIn(name, ART_ALLOWED, path.name)
+                for attr in el.attrib:
+                    self.assertFalse(local(attr).startswith("on"), f"{path.name}: event attribute {attr}")
+            self.assertNotIn(b"\r", raw, path.name)
+
+    def test_named_and_described_for_assistive_technology(self):
+        for path in self.files:
+            root = ET.fromstring(path.read_bytes())
+            self.assertEqual(root.get("role"), "img", path.name)
+            title = root.find(f"{{{SVG_NS}}}title")
+            desc = root.find(f"{{{SVG_NS}}}desc")
+            self.assertTrue(title is not None and title.text and desc is not None and len(desc.text or "") > 40, path.name)
+            self.assertEqual(root.get("aria-labelledby", "").split(), [title.get("id"), desc.get("id")], path.name)
+            self.assertTrue(root.get("viewBox"), path.name)
+
+    def test_no_claims_the_repository_cannot_back(self):
+        banned = re.compile(r"(?i)open[- ]source(?! license)|\bMIT\b|rust-only|unbreakable|cannot be (?:copied|analy[sz]ed)|secure|hardened")
+        for path in self.files:
+            text = path.read_text(encoding="utf-8")
+            for found in banned.finditer(text):
+                context = text[max(0, found.start() - 30): found.end() + 40]
+                # "not an open-source license" and the earlier-MIT-versions note are allowed denials/facts.
+                self.assertRegex(context, r"(?i)not an open-source|prior\s+MIT|MIT versions|earlier MIT", f"{path.name}: {context!r}")
+
+
 if __name__ == "__main__":
     unittest.main()
