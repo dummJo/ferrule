@@ -1,2 +1,7 @@
 * text=auto eol=lf
 *.ps1 text eol=crlf
+
+/.github export-ignore
+/AGENTS.md export-ignore
+/CLAUDE.md export-ignore
+/upstream.json export-ignore

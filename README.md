@@ -54,7 +54,7 @@ Both outputs come from a fresh clone of the repository, run on 2026-12-20 with r
 | New program generator | Clones committed Ferrule files into a new local history, renames the crates and binary, runs the checks and commits locally. | `scripts/new-from-starter.py` |
 | License guard | Fails if `LICENSE` or the manifests drift to another license. | `scripts/license_policy.py` |
 | Program-language guard | Fails if `crates/` holds another language's sources, a build script that calls a compiler, a `-sys` or other native-binding dependency, `extern "C"` or an edition other than 2024. A heuristic, not proof. Exceptions go in an allowlist that needs written approval. | `scripts/rust_only_guard.py`, `rust-guard-allow.toml`, [docs/LANGUAGE-POLICY.md](docs/LANGUAGE-POLICY.md) |
-| Release settings | Symbols stripped, no debug info, thin LTO, abort on panic. What they do and do not achieve is in [Protection and its limits](#protection-and-its-limits). | `Cargo.toml`, `docs/DISTRIBUTION.md` |
+| Release settings | Symbol stripping requested, Rust debug info off, thin LTO, abort on panic. What they do and do not achieve is in [Protection and its limits](#protection-and-its-limits). | `Cargo.toml`, `docs/DISTRIBUTION.md` |
 
 ## How it is put together
 
@@ -178,11 +178,10 @@ analyzing it.
 
 | In place | What it does | What it does not do |
 | --- | --- | --- |
-| `strip = "symbols"`, `debug = false` | Removes the symbol table and debug info from release builds. | Does not hide the program's logic; a stripped Rust binary can still be disassembled. |
-| `lto = "thin"`, `codegen-units = 1`, `panic = "abort"` | Smaller code, no unwinding. | These are size settings, not protection. They also remove backtraces. |
-| Path remapping, documented | Keeps your home directory out of a release binary when you build with `--remap-path-prefix`. | It is a build flag you must set; the default build can contain local paths. |
-| Do-not-publish list | Names what must not leave the machine: `target/`, symbol files, credentials, local paths, prices, client data. | It is a checklist, not a script. There is no automated release package or allow list in this repository yet. |
-| `LICENSE` | Use, copying and reverse engineering need written permission, as far as the law allows such a restriction. | A license is a legal term, not a technical barrier. |
+| `strip = "symbols"`, `debug = false` | Requests stripping and disables Rust debug info. | Readable names and separate MSVC PDBs can remain. |
+| `lto = "thin"`, `codegen-units = 1`, `panic = "abort"` | Optimizes code and avoids panic unwinding. | Does not restrict access. |
+| `python scripts/package_release.py` | Remaps build paths, scans allowlisted files and writes a local ZIP with checksums. | Cannot detect every secret or prevent analysis. |
+| `LICENSE` | Section 1 requires written permission subject to sections 5–8. Section 4 prohibits reverse engineering where law permits. | Legal terms are not technical barriers. |
 
 Published source and compiled Rust binaries can still be analyzed and reverse engineered. What limits use is the
 license, access control over who sees the repository and who receives binaries, and keeping secrets out of anything you
@@ -215,6 +214,7 @@ DummVinci Proprietary License (Written Permission Required), see `LICENSE`. Copy
 
 - [docs/NEW-PROGRAM.md](docs/NEW-PROGRAM.md): the generator, what it renames, its limits.
 - [docs/DISTRIBUTION.md](docs/DISTRIBUTION.md): what to ship, release settings, what they do not protect.
+- [Packaging checklist](docs/PROTECTION.md), [written permission](docs/PERMISSION.md) and [private reports](SECURITY.md).
 - [docs/KNOWN-ISSUES.md](docs/KNOWN-ISSUES.md): what is not fixed or not verified, and why.
 - [docs/TOOLS.md](docs/TOOLS.md): the two tracked developer tools, and Rattle (not used); read it before using them.
 - [docs/LANGUAGE-POLICY.md](docs/LANGUAGE-POLICY.md): the program is Rust, what the guard checks and misses, exceptions,

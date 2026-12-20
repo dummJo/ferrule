@@ -1,0 +1,27 @@
+[allow]
+binaries = "from-cargo-metadata"
+files = [
+    "LICENSE",
+    "README.md",
+    "SECURITY.md",
+    "docs/PERMISSION.md",
+    "docs/PROTECTION.md",
+]
+
+[deny]
+patterns = [
+    "*.pdb", "*.dSYM", "*.debug", "*.dwp", "*.rlib", "*.rmeta", "*.d", "*.map",
+    "*.rs", "*.py", ".env*", "*.pem", "*.key", "*.pfx", "*.p12", "id_rsa*",
+    "*secret*", "*credential*",
+    "fixtures/private*", ".git", "target", "scripts", ".github", "dist-out",
+]
+
+[scan]
+machine = ["home", "username", "workspace", "cargo_home", "sysroot"]
+patterns = [
+    '(?i)-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY(?: BLOCK)?-----',
+    'ghp_',
+    'github_pat_',
+    'AKIA',
+    '(?i)password\s*=',
+]

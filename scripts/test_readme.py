@@ -167,7 +167,9 @@ class Readme(unittest.TestCase):
     def test_docs_listed_exist_and_nothing_extra_is_promised(self):
         for rel in re.findall(r"\]\((docs/[\w.-]+\.md)\)", section(README, "Documents")):
             self.assertTrue((ROOT / rel).is_file(), rel)
-        self.assertNotIn("SECURITY", section(README, "Documents"))
+        for rel in ("SECURITY.md", "docs/PERMISSION.md", "docs/PROTECTION.md"):
+            self.assertIn(f"]({rel})", section(README, "Documents"))
+            self.assertTrue((ROOT / rel).is_file(), rel)
 
 
 class Branding(unittest.TestCase):
