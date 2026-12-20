@@ -60,8 +60,9 @@ If a check fails the script stops, does not commit, and leaves the checkout for 
 
 Removed from the new repo because they only make sense in the template: `scripts/new-from-starter.py`,
 `scripts/test_new_from_starter.py`, `docs/NEW-PROGRAM.md`, and the template's own branding (`assets/ferrule.svg`,
-`scripts/test_brand_assets.py`, `docs/BRANDING.md`). The generator does not exclude the README illustrations in
-`assets/art/`; they remain in the offline copy. Kept: CI, `deny.toml`, `scripts/check_upstream.py` and its
+`scripts/test_brand_assets.py`, `docs/BRANDING.md`, and the eight README illustrations `assets/art/*.svg`, listed by
+name in `TEMPLATE_ART`). Files you add under `assets/` yourself are not touched; folders left empty are removed.
+Kept: CI, `deny.toml`, `scripts/check_upstream.py` and its
 tests, `upstream.json`, `docs/TOOLS.md`, `docs/KNOWN-ISSUES.md`, `docs/DISTRIBUTION.md` (without its template-only
 section), `scripts/license_policy.py` and its tests, and `LICENSE`: the DummVinci Proprietary License (Written
 Permission Required). The copyright holder line may be adjusted; do not remove the written-permission terms or switch

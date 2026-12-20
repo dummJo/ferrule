@@ -45,6 +45,9 @@ RESERVED = {"test", "core", "std", "alloc", "proc-macro", "build", "deps", "exam
 
 SKIP_DIRS = {".git", "target", "__pycache__"}
 TEXT_SUFFIXES = {".toml", ".rs", ".md", ".lock", ".py", ".yml", ".yaml", ".json"}
+# README illustrations of the template (light and dark of each). Listed by name, not by glob: only these eight files
+# are the template's; an unrelated file a fork keeps in assets/ must survive generation.
+TEMPLATE_ART = [f"assets/art/{kind}-{theme}.svg" for kind in ("architecture", "flow", "hero", "license") for theme in ("dark", "light")]
 # Present in the template only; meaningless in a program repository.
 TEMPLATE_ONLY = [
     "scripts/new-from-starter.py",
@@ -54,6 +57,7 @@ TEMPLATE_ONLY = [
     "assets/ferrule.svg",
     "scripts/test_brand_assets.py",
     "docs/BRANDING.md",
+    *TEMPLATE_ART,
 ]
 
 CLONE_ATTEMPTS = 6  # a repo created from a template is populated asynchronously
@@ -166,8 +170,11 @@ def rename_tree(root, name, owner, template):
     for rel in TEMPLATE_ONLY:
         gone = root / rel
         gone.unlink(missing_ok=True)
-        if gone.parent != root and gone.parent.is_dir() and not any(gone.parent.iterdir()):
-            gone.parent.rmdir()  # e.g. assets/ once the logo is gone
+    for rel in TEMPLATE_ONLY:
+        folder = (root / rel).parent
+        while folder != root and folder.is_dir() and not any(folder.iterdir()):
+            folder.rmdir()  # e.g. assets/art/, then assets/, once only template files lived there
+            folder = folder.parent
     rules = [(re.compile(rx), rep) for rx, rep in replacements(name, owner, template)]
     edits = {}
     for p in text_files(root):
@@ -304,7 +311,8 @@ def print_plan(owner, name, template, visibility, dest, edits):
     print(f"  gh repo clone {owner}/{name} {dest}")
     print(f"  rename: starter-core -> {d['core']}, starter-cli -> {d['cli']}, binary starter -> {d['name']},")
     print(f"          starter_core -> {d['core_ident']}, {template} -> {owner}/{name}")
-    print("  remove: " + ", ".join(TEMPLATE_ONLY) + "; cut <!-- template-only --> sections from docs")
+    shown = [rel for rel in TEMPLATE_ONLY if rel not in TEMPLATE_ART] + [f"{len(TEMPLATE_ART)} README illustrations in assets/art/"]
+    print("  remove: " + ", ".join(shown) + "; cut <!-- template-only --> sections from docs")
     print("  keep: proprietary LICENSE + license-file in Cargo (rename fails on MIT text or license = \"MIT\")")
     print("  cargo fmt --all; cargo fmt --all --check; cargo clippy ... -D warnings; cargo test --workspace")
     print("  git commit (local only, nothing is pushed)")

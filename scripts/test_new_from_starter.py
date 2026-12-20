@@ -139,6 +139,40 @@ class Rename(unittest.TestCase):
         self.assertNotIn(fork, cargo.read_text(encoding="utf-8"))
 
 
+class TemplateArt(unittest.TestCase):
+    """The README illustrations belong to the template: removed from programs, and nothing else goes with them."""
+
+    def test_every_template_illustration_is_listed_for_removal(self):
+        # Fails when someone adds assets/art/new.svg to the template without listing it, which would leak it into programs.
+        on_disk = sorted(p.relative_to(n.ROOT).as_posix() for p in (n.ROOT / "assets").rglob("*") if p.is_file())
+        self.assertGreaterEqual(len(n.TEMPLATE_ART), 8)
+        self.assertEqual([rel for rel in on_disk if rel not in n.TEMPLATE_ONLY], [])
+        for rel in n.TEMPLATE_ART:
+            self.assertTrue((n.ROOT / rel).is_file(), rel)
+
+    def test_generated_program_has_no_illustration_and_no_empty_folders(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            dest = Path(tmp) / "my-tool"
+            n.copy_template(n.ROOT, dest)
+            n.rename_tree(dest, "my-tool", n.DEFAULT_OWNER, n.TEMPLATE_REPO)
+            self.assertEqual(sorted(p.name for p in dest.rglob("*.svg")), [])
+            self.assertFalse((dest / "assets").exists())
+
+    def test_unrelated_assets_survive_generation(self):
+        keep = ("assets/logo-mine.svg", "assets/art/custom.svg", "assets/fonts/a.txt", "docs/diagram.svg")
+        with tempfile.TemporaryDirectory() as tmp:
+            dest = Path(tmp) / "my-tool"
+            n.copy_template(n.ROOT, dest)
+            for rel in keep:
+                (dest / rel).parent.mkdir(parents=True, exist_ok=True)
+                (dest / rel).write_bytes(b"<svg/>\n")
+            n.rename_tree(dest, "my-tool", n.DEFAULT_OWNER, n.TEMPLATE_REPO)
+            for rel in keep:
+                self.assertEqual((dest / rel).read_bytes(), b"<svg/>\n", rel)
+            for rel in n.TEMPLATE_ART + ["assets/ferrule.svg"]:
+                self.assertFalse((dest / rel).exists(), rel)
+
+
 class TemplateRepoConstant(unittest.TestCase):
     """The template slug lives in one constant; nothing else in the scripts or tests spells it out."""
 
