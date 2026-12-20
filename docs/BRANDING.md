@@ -79,6 +79,24 @@ Rendered check, 2026-12-20: Chrome headless on white and on `#0d1117` at 256, 96
 legible at 96 px; at 32 px the strands thin out but the sleeve silhouette stays clear. The rendering on github.com
 itself, in light and dark themes, has not been checked.
 
+## Codex theme
+
+README art and the static page share one look, taken from the DummVinci codex sheets: parchment and walnut ground, iron-gall ink, serif italic for titles, hairline guide lines and a ruler. The mark keeps its own three colours; everything else comes from this table. The page follows `prefers-color-scheme`; the README art ships a light and a dark file.
+
+| Role | Light | Dark |
+| --- | --- | --- |
+| Ground | `#F4EAD2` (art `#F2E6CA`) | `#1D150F` |
+| Panel | `#EBDDBB` (art `#EADBB8`) | `#2A1F16` |
+| Ink | `#3B2618` | `#F2E6CA` |
+| Muted text | `#5C4230` | `#CDB88F` |
+| Link and diagram blue | `#2A5E90` | `#8BB9E3` |
+| Accent for numerals and labels | `#9C4325` | `#E9916C` |
+| Guide lines | `#8A6A4A` and `#B79F78` | `#6F5640` and `#4A3829` |
+
+Contrast, computed with the WCAG relative luminance formula: body text 11.9:1 (light) and 14.5:1 (dark); muted text 7.7:1 and 9.3:1; links 5.7:1 and 8.7:1; the accent 5.4:1 and 7.5:1. All pass 4.5:1. One exception to note: the terracotta strands of the mark are 2.6:1 on the light ground (below the 3:1 graphics threshold); the sleeve beside them is 3.6:1 and carries the shape. Rendering was checked in Chrome at 320, 390, 768, 1024 and 1440 px in both schemes with no horizontal overflow; it was not checked in Safari or Firefox, and not on github.com itself.
+
+Type is a system serif stack (Iowan Old Style, Palatino, Georgia): no web font is loaded, so the page makes no network request. The draw-on motion of the study on the page is switched off under `prefers-reduced-motion`.
+
 ## README art
 
 `assets/art/` holds eight static SVGs used by the README through `<picture>`: `hero`, `architecture`, `flow` and

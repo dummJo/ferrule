@@ -1,18 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 400" width="1280" height="400" role="img" aria-labelledby="hero-title hero-desc" font-family="system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, &quot;Helvetica Neue&quot;, Arial, sans-serif">
+<svg fill="#F2E6CA" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 400" width="1280" height="400" role="img" aria-labelledby="hero-title hero-desc" font-family="'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif">
   <title id="hero-title">Ferrule by DummVinci</title>
-  <desc id="hero-desc">Three copper strands converge in a blue crimped sleeve beside the name Ferrule by DummVinci. A tidy Rust workspace for starting new programs.</desc>
-  <rect width="1280" height="400" rx="12" fill="#0F141A" />
-  <g transform="translate(116 8) scale(3)">
-    <g fill="none" stroke="#D97757" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M8 36 C26 36 32 55 52 55 H120" />
-      <path d="M8 64 H120" />
-      <path d="M8 92 C26 92 32 73 52 73 H120" />
-    </g>
-    <rect x="44" y="36" width="58" height="56" rx="10" fill="#3F7FB8" />
-    <rect x="36" y="44" width="14" height="40" rx="5" fill="#3F7FB8" />
-    <path d="M76 44 V84" stroke="#8BB9E3" stroke-width="4" stroke-linecap="round" />
-  </g>
-  <text x="536" y="168" font-size="112" font-weight="700" letter-spacing="-4" fill="#E6EDF3">Ferrule</text>
-  <text x="544" y="240" font-size="31" font-weight="600" fill="#8BB9E3">by DummVinci</text>
-  <text x="544" y="310" font-size="24" fill="#E6EDF3">A tidy Rust workspace for starting new programs.</text>
+  <desc id="hero-desc">A study sheet in the DummVinci codex style: three copper strands converge in a blue crimped sleeve, drawn inside a circle and a square, beside the name Ferrule by DummVinci. A tidy Rust workspace for starting new programs.</desc>
+  <!-- codex -->
+  <rect width="1280" height="400" rx="12" fill="#1D150F"/>
+  <rect x="1" y="1" width="1278" height="398" rx="12" fill="none" stroke="#5C4230" stroke-width="2"/>
+  <rect x="10" y="10" width="1260" height="380" rx="6" fill="none" stroke="#4A3829" stroke-width="1" stroke-dasharray="4 6"/>
+  <path d="M250 30 V370 M56 200 H444 M470 322 H1220" fill="none" stroke="#4A3829" stroke-width="1" stroke-dasharray="4 6"/>
+  <circle cx="250" cy="200" r="150" fill="none" stroke="#F2E6CA" stroke-width="2.2"/>
+  <rect x="144" y="94" width="212" height="212" fill="none" stroke="#A58B66" stroke-width="1.2"/>
+  <path d="M144 200 L250 94 L356 200 L250 306 Z" fill="none" stroke="#4A3829" stroke-width="1" stroke-dasharray="3 5"/>
+  <g transform="translate(128.4 78.4) scale(1.9)"><g fill="none" stroke="#D97757" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 36 C26 36 32 55 52 55 H120"/><path d="M8 64 H120"/><path d="M8 92 C26 92 32 73 52 73 H120"/></g><rect x="44" y="36" width="58" height="56" rx="10" fill="#3F7FB8"/><rect x="36" y="44" width="14" height="40" rx="5" fill="#3F7FB8"/><path d="M76 44 V84" stroke="#8BB9E3" stroke-width="4" stroke-linecap="round"/></g>
+  <path d="M144 338 H356 M144 334 v8 M170 334 v8 M196 334 v8 M222 334 v8 M248 334 v8 M274 334 v8 M300 334 v8 M326 334 v8 M352 334 v8" fill="none" stroke="#A58B66" stroke-width="1" stroke-linecap="round"/>
+  <text x="250" y="366" font-size="17" font-style="italic" text-anchor="middle" fill="#CDB88F">three strands, one end</text>
+  <text x="470" y="176" font-size="112" font-weight="600" font-style="italic" letter-spacing="-3" fill="#F2E6CA">Ferrule</text>
+  <path d="M474 204 C610 196 760 212 940 200" fill="none" stroke="#A58B66" stroke-width="1.2" stroke-linecap="round"/>
+  <text x="476" y="248" font-size="32" font-style="italic" fill="#CDB88F">by DummVinci</text>
+  <text x="476" y="300" font-size="26" fill="#F2E6CA">A tidy Rust workspace for starting new programs.</text>
+  <text transform="translate(1214 362) scale(-1 1)" font-size="17" font-style="italic" fill="#A58B66">hostinato rigore</text>
 </svg>
