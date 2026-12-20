@@ -82,6 +82,55 @@ class Rename(unittest.TestCase):
         self.assertTrue((self.dest / "scripts/check_upstream.py").is_file())
         self.assertTrue((self.dest / "upstream.json").is_file())
 
+    def test_proprietary_license_kept(self):
+        self.assertEqual(self.read("LICENSE"), (n.ROOT / "LICENSE").read_text(encoding="utf-8"))
+        self.assertTrue(self.read("LICENSE").startswith(n.license_policy.TITLE))
+        self.assertNotIn("MIT License", self.read("LICENSE"))
+        self.assertTrue((self.dest / "scripts/license_policy.py").is_file())
+        self.assertTrue((self.dest / "scripts/test_license_policy.py").is_file())
+        self.assertEqual(n.license_policy.problems(self.dest), [])
+        self.assertIn("Proprietary", self.read("README.md"))
+
+    def test_cargo_uses_license_file(self):
+        ws = self.read("Cargo.toml")
+        self.assertIn('license-file = "LICENSE"', ws)
+        self.assertNotIn('license = "MIT"', ws)
+        for crate in ("my-tool-core", "my-tool-cli"):
+            self.assertIn("license-file.workspace = true", self.read(f"crates/{crate}/Cargo.toml"))
+
+    def test_distribution_doc_kept_without_template_section(self):
+        doc = self.read("docs/DISTRIBUTION.md")
+        self.assertIn("can still be analyzed and reverse engineered", doc)
+        self.assertNotIn("template-only", doc)
+        self.assertNotIn("Template button", doc)
+
+
+class LicenseRegression(unittest.TestCase):
+    """The rename must refuse a tree that slid back to MIT."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.dest = Path(self.tmp.name) / "my-tool"
+        n.copy_template(n.ROOT, self.dest)
+
+    def rename_fails(self):
+        with self.assertRaises(n.Fail) as ctx:
+            n.rename_tree(self.dest, "my-tool", "dummJo", "dummJo/rust-starter")
+        self.assertIn("license policy violated", str(ctx.exception))
+        return str(ctx.exception)
+
+    def test_mit_license_text_detected(self):
+        (self.dest / "LICENSE").write_bytes(b"MIT License\n\nPermission is hereby granted, free of charge, ...\n")
+        msg = self.rename_fails()
+        self.assertIn("MIT License", msg)
+
+    def test_spdx_mit_in_cargo_detected(self):
+        ws = self.dest / "Cargo.toml"
+        ws.write_bytes(ws.read_bytes().replace(b'license-file = "LICENSE"', b'license = "MIT"'))
+        msg = self.rename_fails()
+        self.assertIn('license = "MIT"', msg)
+
 
 class Flow(unittest.TestCase):
     """The GitHub flow with a fake `sh`: checks ordering and that nothing is created without consent."""

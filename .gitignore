@@ -1,5 +1,6 @@
 /target
 *.pdb
+*.dSYM/
 .env
 .env.*
 !.env.example

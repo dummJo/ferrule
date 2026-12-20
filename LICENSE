@@ -1,21 +1,96 @@
-MIT License
+DummVinci Proprietary License (Written Permission Required)
 
-Copyright (c) 2026 dummJo
+Copyright (c) 2026 dummJo. All rights reserved.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+This license covers the software, source code, documentation, build files and
+any compiled binaries in this repository (together, the "Software"). The
+English text of this file is the authoritative version.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+1. No rights without written permission
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+   The Software is not open source. Except as stated in sections 5 to 8,
+   no one may use, copy, modify, merge, publish, distribute, sublicense, sell,
+   host, run, or create derivative works of the Software, in whole or in part,
+   without prior written permission from dummJo.
+
+2. What counts as written permission
+
+   Permission is valid only if it is given in writing and signed or sent by
+   dummJo, and it names (a) the recipient, (b) the scope of what is permitted,
+   and (c) the period for which it applies. Anything outside that scope or
+   period is not permitted.
+
+   No permission is implied or granted by any other means, including: using,
+   downloading, cloning or forking the Software; this repository being public;
+   statements in a README or other documentation; a pull request being merged;
+   or dummJo not responding or not objecting. dummJo may refuse any request
+   without giving a reason.
+
+3. How to ask for permission
+
+   Use the contact details listed on the GitHub profile https://github.com/dummJo.
+   Do not put confidential information, personal data, prices, credentials or
+   other secrets in public issues, pull requests or discussions.
+
+4. No reverse engineering
+
+   To the extent permitted by applicable law, you may not reverse engineer,
+   decompile, disassemble, or otherwise attempt to derive or extract source
+   code, algorithms or internal structure from any binary or other form of the
+   Software or of any derivative work, and you may not help others do so.
+
+5. Mandatory legal rights
+
+   Nothing in this license limits any right that applicable law gives you and
+   that cannot be waived or restricted by contract (for example, where local
+   law guarantees it, a right to analyze software for interoperability,
+   security or research). Where such a right exists, you may exercise it only
+   to the extent and under the conditions that law requires.
+
+6. GitHub platform rights
+
+   If this repository is public on GitHub, GitHub's Terms of Service let GitHub
+   users view and fork it within GitHub. This license does not take those
+   rights away, and it does not extend them beyond what those Terms of Service
+   allow. In particular, a fork made under those Terms does not give permission
+   to use, run, modify or distribute the Software outside GitHub.
+
+7. Third-party components
+
+   Third-party components used by or shipped with the Software (for example
+   Cargo dependencies and GitHub Actions) are licensed under their own terms.
+   This license does not replace or change those terms, and claims no rights in
+   those components.
+
+8. Prior versions
+
+   This license applies to the versions (commits and releases) of the Software
+   that contain this file and to later versions. Versions that were published
+   earlier under the MIT license, and copies of them that people have already
+   received, remain available under the MIT license for those versions.
+
+9. Termination
+
+   Any permission given under this license ends automatically, without notice,
+   if you breach this license or the terms of that permission. After
+   termination you must stop using the Software and delete the copies you hold,
+   except where section 5 or 8 says otherwise.
+
+10. No warranty
+
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT, TO THE EXTENT
+   PERMITTED BY APPLICABLE LAW.
+
+11. Limitation of liability
+
+   TO THE EXTENT PERMITTED BY APPLICABLE LAW, IN NO EVENT SHALL DUMMJO OR ANY
+   CONTRIBUTOR BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN
+   AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+   CONNECTION WITH THE SOFTWARE OR THE USE OF OR OTHER DEALINGS IN THE SOFTWARE.
+
+12. Rights reserved
+
+   All rights not expressly granted in a written permission under section 2
+   are reserved by dummJo.

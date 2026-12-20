@@ -14,11 +14,14 @@ Real run, in order:
   5. `cargo fmt --all`, then fmt --check, clippy -D warnings and tests (same as CI)
   6. commit locally when step 5 passed. Nothing is pushed.
 
+The new repository inherits the proprietary LICENSE (written permission required) and `license-file` in Cargo; the
+rename fails if MIT text or `license = "MIT"` shows up. A public repository is visible, not open source.
 Public repos must not contain prices/rates, client personal data or credentials: read docs/NEW-PROGRAM.md.
 Standard library only; needs gh, git and cargo on PATH (--local-from needs only cargo).
 """
 
 import argparse
+import importlib.util
 import re
 import shutil
 import subprocess
@@ -41,6 +44,13 @@ TEXT_SUFFIXES = {".toml", ".rs", ".md", ".lock", ".py", ".yml", ".yaml", ".json"
 TEMPLATE_ONLY = ["scripts/new-from-starter.py", "scripts/test_new_from_starter.py", "docs/NEW-PROGRAM.md"]
 
 CLONE_ATTEMPTS = 6  # a repo created from a template is populated asynchronously
+
+# Text between these markers (markers included) is about the template itself and is cut from the new repo.
+TEMPLATE_SECTION = re.compile(r"<!-- template-only:start -->.*?<!-- template-only:end -->\n?", re.S)
+
+_SPEC = importlib.util.spec_from_file_location("license_policy", Path(__file__).with_name("license_policy.py"))
+license_policy = importlib.util.module_from_spec(_SPEC)
+_SPEC.loader.exec_module(license_policy)
 
 
 class Fail(Exception):
@@ -113,8 +123,15 @@ python scripts/check_upstream.py
 - `rust-version` in `Cargo.toml` is the oldest compiler CI checks; raise it only when you need to.
 - `panic = "abort"` and `strip` in the release profile make smaller binaries but remove backtraces; change them
   if you need to debug release builds.
-- This repository is public. Do not commit prices or rates, personal data of clients, or credentials.
-- See `docs/TOOLS.md` before using rust-anything or REA.
+- Do not commit prices or rates, personal data of clients, or credentials, even if the repository is private.
+- See `docs/TOOLS.md` before using rust-anything or REA, and `docs/DISTRIBUTION.md` before publishing a release.
+
+## License
+
+Proprietary: DummVinci Proprietary License (Written Permission Required), see `LICENSE`. Any use needs prior written
+permission from the copyright holder; ask through the contact listed on https://github.com/dummJo, and do not put
+confidential data in public issues. A public repository is visible, not open source. Third-party dependencies keep
+their own licenses. `python scripts/license_policy.py` (also run by the tests) fails if the license drifts to MIT.
 
 Created from the `{template}` template.
 """
@@ -137,7 +154,7 @@ def rename_tree(root, name, owner, template):
             old = p.read_text(encoding="utf-8")
         except UnicodeDecodeError:
             continue
-        new, n = old, 0
+        new, n = TEMPLATE_SECTION.subn("", old) if p.suffix == ".md" else (old, 0)
         for rx, rep in rules:
             new, k = rx.subn(rep, new)
             n += k
@@ -155,7 +172,15 @@ def rename_tree(root, name, owner, template):
     left = leftovers(root)
     if left:
         raise Fail("template names left after rename:\n  " + "\n  ".join(left))
+    check_license(root)
     return edits
+
+
+def check_license(root):
+    """Fail unless `root` still carries the proprietary LICENSE and license-file manifests (no MIT)."""
+    bad = license_policy.problems(root)
+    if bad:
+        raise Fail("license policy violated after rename:\n  " + "\n  ".join(bad))
 
 
 def leftovers(root):
@@ -258,7 +283,8 @@ def print_plan(owner, name, template, visibility, dest, edits):
     print(f"  gh repo clone {owner}/{name} {dest}")
     print(f"  rename: starter-core -> {d['core']}, starter-cli -> {d['cli']}, binary starter -> {d['name']},")
     print(f"          starter_core -> {d['core_ident']}, {template} -> {owner}/{name}")
-    print("  remove: " + ", ".join(TEMPLATE_ONLY))
+    print("  remove: " + ", ".join(TEMPLATE_ONLY) + "; cut <!-- template-only --> sections from docs")
+    print("  keep: proprietary LICENSE + license-file in Cargo (rename fails on MIT text or license = \"MIT\")")
     print("  cargo fmt --all; cargo fmt --all --check; cargo clippy ... -D warnings; cargo test --workspace")
     print("  git commit (local only, nothing is pushed)")
     if edits is not None:

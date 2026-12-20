@@ -11,6 +11,8 @@ crates/starter-cli    thin binary `starter` (integration test against the built 
 scripts/check_upstream.py   is rust-anything / REA still current and still the same project?
 upstream.json         versions this template was last reviewed against
 scripts/new-from-starter.py new program repo from this template (see docs/NEW-PROGRAM.md)
+scripts/license_policy.py   fails if LICENSE / Cargo.toml drift back to MIT
+docs/DISTRIBUTION.md  what to ship, release hardening and its limits
 ```
 
 ## Start a new program
@@ -22,13 +24,35 @@ python scripts/new-from-starter.py my-tool             # asks you to type owner/
 
 It creates the repo from this template, clones it, renames `starter-core`, `starter-cli` and the `starter` binary,
 runs fmt, clippy `-D warnings` and tests, and commits locally (nothing is pushed). Details and limits:
-`docs/NEW-PROGRAM.md`. Programs are **public** by default: no prices/rates, client data or credentials in them.
+`docs/NEW-PROGRAM.md`. New repositories are created **public** unless you pass `--private`. Public means visible, not
+open source (see License below), so no prices/rates, client data or credentials in them.
 
 By hand instead: click **Use this template**, search and replace `starter-core`, `starter-cli`, `starter` and
-`starter_core`, update `repository` in `Cargo.toml`, run `cargo test --workspace`.
+`starter_core`, update `repository` in `Cargo.toml`, run `cargo test --workspace`. Keep `LICENSE` as it is.
 
-License is MIT (`LICENSE`). Change the copyright holder and `license` in `Cargo.toml` if your program needs another
-one.
+## License
+
+**Proprietary: DummVinci Proprietary License (Written Permission Required)**, see `LICENSE`. Copyright (c) 2026
+dummJo.
+
+- This repository being public does **not** make it open source. Any use, copy, modification, distribution or
+  derivative work needs prior **written** permission from dummJo that names the recipient, the scope and the period.
+  Using, downloading or forking the code, or no reply, is not permission. Requests can be refused without a reason.
+- Reverse engineering, decompiling or disassembling binaries built from it is not allowed, to the extent the law
+  permits such a restriction; rights that the law gives you and that cannot be waived by contract still apply.
+- Viewing and forking within GitHub as allowed by GitHub's Terms of Service is not taken away, and not extended.
+- To ask for permission, use the contact listed on the profile https://github.com/dummJo. Do not put confidential data,
+  personal data, prices or credentials in public issues or discussions.
+- Earlier versions: commits made before this license was added contain the MIT `LICENSE` (the last one published at
+  that time was `35a027b`). Versions that were published under MIT, and copies people already received, remain
+  available under MIT. The proprietary license applies to the commits that contain it and later ones.
+- Third-party dependencies (Cargo crates, GitHub Actions) keep their own licenses.
+- **Programs created from this template use the same license by default** (`LICENSE` is copied and `license-file` is
+  kept in `Cargo.toml`). The copyright holder line in `LICENSE` may be adjusted for a program; do not remove the
+  written-permission terms or switch to another license (such as MIT) without a decision by dummJo.
+  `python scripts/license_policy.py` and its tests fail if the license drifts back to MIT.
+
+What hardening the release build has, and what it does not protect: `docs/DISTRIBUTION.md`.
 
 ## Local checks (same as CI)
 
@@ -48,6 +72,6 @@ reads `GITHUB_TOKEN`, `GH_TOKEN` or `gh auth token`). With `--strict` the exit c
 
 - `rust-version = "1.97"` matches what rust-anything 6.3.0 requires; CI checks it (`msrv` job). Raise it only when you
   need to.
-- `panic = "abort"` and `strip` in the release profile make smaller binaries but remove backtraces; change them if you
-  need to debug release builds.
+- `panic = "abort"`, `strip` and `debug = false` in the release profile make smaller binaries but remove backtraces;
+  change them if you need to debug release builds.
 - See `docs/TOOLS.md` before using rust-anything or REA, and `docs/KNOWN-ISSUES.md` for what is not fixed yet.
