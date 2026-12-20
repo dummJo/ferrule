@@ -17,6 +17,11 @@ SPEC = importlib.util.spec_from_file_location("license_policy", Path(__file__).w
 lp = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(lp)
 
+# The copyright holder line may be adjusted in a program made from the template, so this file (which is copied into
+# such programs) accepts any non-empty holder. The holder of the template itself is asserted in the generator's own
+# test, which is not copied.
+COPYRIGHT_LINE = re.compile(r"(?m)^Copyright \(c\) \d{4} \S.*$")
+
 MIT_LICENSE = """MIT License
 
 Copyright (c) 2026 dummJo
@@ -36,7 +41,7 @@ class ThisRepository(unittest.TestCase):
         self.assertNotIn("MIT License", text)
         self.assertNotIn("Permission is hereby granted", text)
         self.assertTrue(text.startswith(lp.TITLE))
-        self.assertIn("Copyright (c) 2026 dummJo", text)
+        self.assertRegex(text, COPYRIGHT_LINE)
 
     def test_cargo_uses_license_file(self):
         ws = (lp.ROOT / "Cargo.toml").read_text(encoding="utf-8")
@@ -114,6 +119,22 @@ class Regressions(unittest.TestCase):
                 lic.write_text(re.sub(re.escape(phrase), "", norm, flags=re.IGNORECASE), encoding="utf-8")
                 self.assertReported(f"missing the {what} clause")
         lic.write_text(good, encoding="utf-8")
+
+    def test_other_copyright_holder_still_passes(self):
+        # Works whatever holder this checkout has (the file is copied into generated programs).
+        lic = self.root / "LICENSE"
+        text = lic.read_text(encoding="utf-8")
+        other = COPYRIGHT_LINE.sub("Copyright (c) 2027 Contoh Holder Lain. All rights reserved.", text, count=1)
+        self.assertIn("Copyright (c) 2027 Contoh Holder Lain.", other)
+        lic.write_text(other, encoding="utf-8")
+        self.assertRegex(other, COPYRIGHT_LINE)
+        self.assertEqual(lp.problems(self.root), [])
+
+    def test_mit_with_other_holder_still_fails(self):
+        mit = MIT_LICENSE.replace("2026 dummJo", "2027 Contoh Holder Lain")
+        (self.root / "LICENSE").write_text(mit, encoding="utf-8")
+        self.assertReported("MIT License")
+        self.assertReported("Permission is hereby granted")
 
     def test_title_required(self):
         self.edit("LICENSE", lp.TITLE, "Some Other License")

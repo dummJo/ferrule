@@ -86,10 +86,16 @@ class Rename(unittest.TestCase):
         self.assertEqual(self.read("LICENSE"), (n.ROOT / "LICENSE").read_text(encoding="utf-8"))
         self.assertTrue(self.read("LICENSE").startswith(n.license_policy.TITLE))
         self.assertNotIn("MIT License", self.read("LICENSE"))
+        self.assertRegex(self.read("LICENSE"), r"(?m)^Copyright \(c\) \d{4} \S.*$")
         self.assertTrue((self.dest / "scripts/license_policy.py").is_file())
         self.assertTrue((self.dest / "scripts/test_license_policy.py").is_file())
         self.assertEqual(n.license_policy.problems(self.dest), [])
         self.assertIn("Proprietary", self.read("README.md"))
+
+    def test_template_itself_keeps_its_holder(self):
+        # Only the template is pinned to this holder; generated programs may adjust the line (see LicenseRegression).
+        text = (n.ROOT / "LICENSE").read_text(encoding="utf-8")
+        self.assertIn("Copyright (c) 2026 dummJo. All rights reserved.", text)
 
     def test_cargo_uses_license_file(self):
         ws = self.read("Cargo.toml")
@@ -119,6 +125,14 @@ class LicenseRegression(unittest.TestCase):
             n.rename_tree(self.dest, "my-tool", "dummJo", "dummJo/rust-starter")
         self.assertIn("license policy violated", str(ctx.exception))
         return str(ctx.exception)
+
+    def test_other_copyright_holder_is_accepted(self):
+        lic = self.dest / "LICENSE"
+        text = lic.read_text(encoding="utf-8")
+        self.assertIn("Copyright (c) 2026 dummJo.", text)
+        lic.write_text(text.replace("Copyright (c) 2026 dummJo.", "Copyright (c) 2027 Contoh Holder Lain."), encoding="utf-8")
+        n.rename_tree(self.dest, "my-tool", "dummJo", "dummJo/rust-starter")  # must not raise
+        self.assertEqual(n.license_policy.problems(self.dest), [])
 
     def test_mit_license_text_detected(self):
         (self.dest / "LICENSE").write_bytes(b"MIT License\n\nPermission is hereby granted, free of charge, ...\n")
