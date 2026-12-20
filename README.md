@@ -43,9 +43,11 @@ dummJo.
 - Viewing and forking within GitHub as allowed by GitHub's Terms of Service is not taken away, and not extended.
 - To ask for permission, use the contact listed on the profile https://github.com/dummJo. Do not put confidential data,
   personal data, prices or credentials in public issues or discussions.
-- Earlier versions: commits made before this license was added contain the MIT `LICENSE` (the last one published at
-  that time was `35a027b`). Versions that were published under MIT, and copies people already received, remain
-  available under MIT. The proprietary license applies to the commits that contain it and later ones.
+- Earlier versions: every commit before `0843b72` (the commit that introduced this proprietary license) contains the
+  MIT `LICENSE`; the last commit under MIT is `f7b2c2c`. Check it with `git merge-base --is-ancestor f7b2c2c 0843b72`
+  and `git log --format=%h -- LICENSE` (only `35a027b` and `0843b72` touch the file). MIT rights already received for
+  those commits, and the copies people already have, are not withdrawn, and the history is not rewritten. The
+  proprietary license applies to `0843b72` and later commits.
 - Third-party dependencies (Cargo crates, GitHub Actions) keep their own licenses.
 - **Programs created from this template use the same license by default** (`LICENSE` is copied and `license-file` is
   kept in `Cargo.toml`). The copyright holder line in `LICENSE` may be adjusted for a program; do not remove the
