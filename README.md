@@ -33,7 +33,9 @@ permission (see [License](#license)). Version 0.1.0, `publish = false`, nothing 
 
 [Light workflow SVG](assets/art/flow-light.svg?raw=true) · [Dark workflow SVG](assets/art/flow-dark.svg?raw=true)
 
-Read the [license](#license) first: a public repository is not permission to use the code.
+In text: confirm that your written permission covers the work, open an authorized checkout, run the example CLI
+and the local checks. CI runs on pushes to `main`, on pull requests and weekly. Read the [license](#license) first: a
+public repository is not permission to use the code.
 
 
 You need a Rust toolchain (`rust-toolchain.toml` selects `stable`; the minimum is 1.97) and Python 3.11+ for the scripts.
