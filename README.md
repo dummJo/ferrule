@@ -220,5 +220,12 @@ DummVinci Proprietary License (Written Permission Required), see `LICENSE`. Copy
 - [docs/TOOLS.md](docs/TOOLS.md): the two tracked developer tools, and Rattle (not used); read it before using them.
 - [docs/LANGUAGE-POLICY.md](docs/LANGUAGE-POLICY.md): the program is Rust, what the guard checks and misses, exceptions,
   the measured size of the Python tooling, the `xtask` option.
+- [docs/AUTHENTICITY.md](docs/AUTHENTICITY.md): how to tell where a revision came from (signed tag) from whether a
+  package is intact (`SHA256SUMS`). Signed releases are not active yet.
 - [docs/BRANDING.md](docs/BRANDING.md): name, tagline, About text, topics and naming rules.
 - [AGENTS.md](AGENTS.md): rules for coding agents working in this workspace.
+
+---
+
+Ferrule is written and maintained by [dummJo / DummVinci](https://github.com/dummJo).
+Copyright (c) 2026 dummJo. Terms: [LICENSE](LICENSE). Authorship and provenance: [NOTICE](NOTICE).

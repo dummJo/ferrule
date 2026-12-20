@@ -184,7 +184,7 @@ class RealPackage(unittest.TestCase):
         ])
 
         documents = POLICY["allow"]["files"]
-        self.assertCountEqual(documents, ["LICENSE", "README.md", "SECURITY.md", "docs/PROTECTION.md", "docs/PERMISSION.md"])
+        self.assertCountEqual(documents, ["LICENSE", "NOTICE", "README.md", "SECURITY.md", "docs/PROTECTION.md", "docs/PERMISSION.md"])
         expected = sorted([*documents, *targets])
         with zipfile.ZipFile(out / archive) as zf:
             self.assertEqual(zf.namelist(), expected)

@@ -30,6 +30,9 @@ locally. It does not upload files, create tags or publish a release.
    and file modes. `contents.json` lists each member's path, byte size and SHA-256. `SHA256SUMS` covers the ZIP
    and the JSON file. These checksums detect changes against a trusted copy, not who supplied it. Fixed ZIP
    metadata does not make independently compiled binaries identical.
+<!-- template-only:start -->
+   How to tie a package to a signer is in [AUTHENTICITY.md](AUTHENTICITY.md); no signed release exists yet.
+<!-- template-only:end -->
 
 Use `--root DIR` for another workspace and `--out DIR` for a dedicated output directory. A rejected scan
 does not replace earlier outputs. Use a fresh directory and check the exit status. `--skip-build` checks an

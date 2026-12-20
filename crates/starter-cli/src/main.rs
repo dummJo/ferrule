@@ -1,3 +1,4 @@
+// Copyright (c) 2026 dummJo / DummVinci. All rights reserved. See LICENSE and NOTICE.
 //! Thin command line shell around `starter-core`.
 
 use anyhow::Result;

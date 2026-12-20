@@ -2,6 +2,7 @@
 binaries = "from-cargo-metadata"
 files = [
     "LICENSE",
+    "NOTICE",
     "README.md",
     "SECURITY.md",
     "docs/PERMISSION.md",

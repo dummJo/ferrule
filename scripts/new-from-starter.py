@@ -43,6 +43,8 @@ TEMPLATE_ONLY = [
     "assets/ferrule.svg",
     "scripts/test_brand_assets.py",
     "scripts/test_readme.py",
+    "scripts/test_authorship.py",
+    "docs/AUTHENTICITY.md",
     "docs/BRANDING.md",
     "docs/site/index.html",
 ]
