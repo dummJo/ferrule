@@ -515,7 +515,12 @@ class EndToEnd(unittest.TestCase):
             target.rmdir()
 
             real_sh = n.sh
-            with mock.patch.object(n, "sh", wraps=real_sh) as commands:
+            identity = {
+                f"GIT_{role}_{field}": value
+                for role in ("AUTHOR", "COMMITTER")
+                for field, value in (("NAME", "Ferrule E2E"), ("EMAIL", "ferrule@example.invalid"))
+            }
+            with mock.patch.dict(os.environ, identity), mock.patch.object(n, "sh", wraps=real_sh) as commands:
                 self.assertEqual(n.main(argv), 0)
             for call in commands.call_args_list:
                 self.assertNotEqual(call.args[0][0], "gh")

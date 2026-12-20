@@ -11,8 +11,10 @@ Only --create-remote requests a GitHub repository. Nothing is pushed.
 
 import argparse
 import importlib.util
+import os
 import re
 import shutil
+import stat
 import subprocess
 import sys
 import time
@@ -287,6 +289,17 @@ def clone_with_retry(target, dest, sleep=time.sleep):
     raise Fail(f"could not clone {target}; the repository exists, clone it by hand and rerun the rename")
 
 
+def retry_readonly_unlink(func, path, exc_info):
+    error = exc_info[1]
+    if os.name != "nt" or func is not os.unlink or not isinstance(error, PermissionError):
+        raise error
+    # Git for Windows makes cloned pack files read-only.
+    if not Path(path).stat().st_file_attributes & stat.FILE_ATTRIBUTE_READONLY:
+        raise error
+    os.chmod(path, stat.S_IWRITE)
+    os.unlink(path)
+
+
 def run_checks(dest, offline=False):
     """fmt (apply, then verify), clippy and tests. Raises Fail on the first failure."""
     network = ["--offline"] if offline else []
@@ -397,7 +410,7 @@ def run(a):
             raise Fail(f"could not clone {source}; inspect {dest} before retrying")
         if (dest / "target").exists() or (dest / "target").is_symlink():
             raise Fail("the source commit contains target/; use a source without committed build outputs")
-        shutil.rmtree(dest / ".git")
+        shutil.rmtree(dest / ".git", onerror=retry_readonly_unlink)
         if sh(["git", "init", "--template="], cwd=dest).returncode:
             raise Fail(f"could not initialize Git in {dest}")
     edits = rename_tree(dest, name, a.owner, template)
