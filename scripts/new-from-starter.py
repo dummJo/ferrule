@@ -53,6 +53,7 @@ TEMPLATE_ONLY = [
     # Template branding: the logo, its test and the naming rules belong to the template, not to a program built on it.
     "assets/ferrule.svg",
     "scripts/test_brand_assets.py",
+    "scripts/test_readme.py",
     "docs/BRANDING.md",
 ]
 
