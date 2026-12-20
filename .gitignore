@@ -1,0 +1,8 @@
+/target
+*.pdb
+.env
+.env.*
+!.env.example
+.idea/
+.vscode/
+__pycache__/

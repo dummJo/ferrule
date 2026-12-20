@@ -1,0 +1,26 @@
+{
+  "_note": "Versions this template was last reviewed against. Bump with: python scripts/check_upstream.py --bump <name> after reading the upstream changelog.",
+  "tools": {
+    "rust-anything": {
+      "repo": "erkamyaman/rust-anything",
+      "kind": "crates",
+      "crate": "rust-anything",
+      "pinned": "6.3.0",
+      "license": "MIT",
+      "install": "cargo install rust-anything --locked",
+      "local_cmd": [
+        "rust-anything",
+        "--version"
+      ]
+    },
+    "rea": {
+      "repo": "morluto/rea",
+      "kind": "npm",
+      "npm": "rea-agents",
+      "pinned": "7.2.0",
+      "license": "MIT",
+      "install": "npx rea-agents@latest setup",
+      "local_cmd": null
+    }
+  }
+}

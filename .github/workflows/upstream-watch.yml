@@ -1,0 +1,35 @@
+name: Upstream watch
+
+# Weekly check that rust-anything and REA (morluto/rea) are still current and still the same project.
+on:
+  schedule:
+    - cron: "0 1 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Check upstream
+        id: check
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set +e
+          python scripts/check_upstream.py --json > upstream-report.json
+          python scripts/check_upstream.py --strict > upstream-report.txt
+          echo "code=$?" >> "$GITHUB_OUTPUT"
+      - name: Open or update issue
+        if: steps.check.outputs.code != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="Upstream tools need review"
+          body="$(printf 'Weekly check found differences:\n\n```\n%s\n```\nRead the upstream changelog, then `python scripts/check_upstream.py --bump <name>`.' "$(cat upstream-report.txt)")"
+          n="$(gh issue list --state open --search "$title in:title" --json number --jq '.[0].number')"
+          if [ -n "$n" ]; then gh issue comment "$n" --body "$body"; else gh issue create --title "$title" --body "$body"; fi
