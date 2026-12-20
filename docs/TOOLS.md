@@ -25,5 +25,8 @@ copying protected code or assets; check the license and local law of the softwar
 ## Staying current
 
 `python scripts/check_upstream.py` compares the pinned versions in `upstream.json` with crates.io, npm and the GitHub
-API, flags a renamed/archived/forked/relicensed upstream, and checks the locally installed rust-anything.
-`.github/workflows/upstream-watch.yml` runs the same check weekly and opens an issue when something differs.
+API, flags a renamed/archived/forked/relicensed upstream, and checks the locally installed rust-anything. Each tool is
+`OK`, `CHECK` (real finding) or `UNKNOWN` (lookup failed, for example a GitHub rate limit; the script then falls back
+to the registry's repository URL and license and does not call it a finding). With `--strict` the exit code is
+0 / 1 / 2. `.github/workflows/upstream-watch.yml` runs the check weekly (`--strict --no-local`), opens or updates one
+issue only for `CHECK`, and fails the run without an issue for `UNKNOWN`.
