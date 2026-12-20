@@ -41,7 +41,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PIN_FILE = ROOT / "upstream.json"
-UA = "rust-starter-upstream-check (https://github.com/dummJo/rust-starter)"
+UA = "ferrule-upstream-check (https://github.com/dummJo/ferrule)"
 
 MAX_ATTEMPTS = 3
 MAX_WAIT = 20  # seconds; a longer Retry-After / rate-limit reset is reported instead of waited for

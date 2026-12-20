@@ -28,7 +28,8 @@ python scripts/new-from-starter.py my-tool
 
 # Other options
 #   --owner OWNER        default dummJo
-#   --template OWNER/REPO  default <owner>/rust-starter
+#   --template-repo OWNER/REPO   template to create from (default dummJo/ferrule, the TEMPLATE_REPO constant in the
+#                                script; the earlier spelling --template still works)
 #   --private            private repo instead of public
 #   --parent DIR         where the checkout goes (default: next to this checkout)
 #   --yes                skip the typed confirmation (for automation)
@@ -36,7 +37,7 @@ python scripts/new-from-starter.py my-tool
 ```
 
 Steps of a real run: preflight (tools, `gh` login, template flag, target repo and folder must not exist) ->
-`gh repo create <owner>/<name> --template <owner>/rust-starter --public` -> `gh repo clone` (retried, a repo created
+`gh repo create <owner>/<name> --template dummJo/ferrule --public` -> `gh repo clone` (retried, a repo created
 from a template is filled in a few seconds late) -> rename -> `cargo fmt --all`, `cargo fmt --all --check`,
 `cargo clippy --workspace --all-targets --all-features -- -D warnings`, `cargo test --workspace` -> local commit
 `Rename starter crates to <name>`. **Nothing is pushed**: review, then `git -C <checkout> push`.
@@ -51,12 +52,14 @@ If a check fails the script stops, does not commit, and leaves the checkout for 
 | crate `starter-cli`, folder `crates/starter-cli` | `<name>-cli` |
 | binary `starter` (`[[bin]]`, `CARGO_BIN_EXE_starter` in the integration test) | `<name>` |
 | `starter_core` (use paths) | `<name>_core` |
-| `<owner>/rust-starter` (`repository`, user agent in `check_upstream.py`) | `<owner>/<name>` |
+| `dummJo/ferrule` (`repository`, user agent in `check_upstream.py`; also any `--template-repo` slug) | `<owner>/<name>` |
 | crate descriptions, CLI help line, `Cargo.lock` package names | `<name>` |
 | `README.md` | regenerated for the new program (TODO line for you to fill in) |
 
 Removed from the new repo because they only make sense in the template: `scripts/new-from-starter.py`,
-`scripts/test_new_from_starter.py`, `docs/NEW-PROGRAM.md`. Kept: CI, `deny.toml`, `scripts/check_upstream.py` and its
+`scripts/test_new_from_starter.py`, `docs/NEW-PROGRAM.md`, and the template's own branding (`assets/ferrule.svg`,
+`scripts/test_brand_assets.py`, `scripts/test_readme.py`, `docs/BRANDING.md`). A program does not inherit the Ferrule
+name or logo; see `docs/BRANDING.md` for the naming rules. Kept: CI, `deny.toml`, `scripts/check_upstream.py` and its
 tests, `upstream.json`, `docs/TOOLS.md`, `docs/KNOWN-ISSUES.md`, `docs/DISTRIBUTION.md` (without its template-only
 section), `scripts/license_policy.py` and its tests, and `LICENSE`: the DummVinci Proprietary License (Written
 Permission Required). The copyright holder line may be adjusted; do not remove the written-permission terms or switch
@@ -85,6 +88,8 @@ flow with a fake `gh`, and `STARTER_E2E=1` adds the real cargo run to them.
 
 ## Limits
 
+- The default template is `dummJo/ferrule` (`TEMPLATE_REPO` in the script). Until the GitHub repository carries that
+  name, preflight stops with `cannot read template`; pass `--template-repo OWNER/REPO` with the current slug meanwhile.
 - The GitHub half (`gh repo create` / `gh repo clone`) is covered by tests with a fake `gh`, not by a run against
   GitHub. First real use is the first real test; start with `--dry-run`.
 - The clone happens only after the repo exists; if the clone fails the repo stays on GitHub and you clone and rename

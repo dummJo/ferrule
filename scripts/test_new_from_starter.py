@@ -26,7 +26,7 @@ class Names(unittest.TestCase):
             self.assertEqual(n.validate_name(name), name)
 
     def test_invalid(self):
-        for name in ("", "My-Tool", "9tool", "a--b", "-a", "a-", "a_b", "a b", "a/b", "x" * 41, "starter", "rust-starter", "test"):
+        for name in ("", "My-Tool", "9tool", "a--b", "-a", "a-", "a_b", "a b", "a/b", "x" * 41, "starter", "rust-starter", n.TEMPLATE_NAME, "test"):
             with self.assertRaises(n.Fail, msg=name):
                 n.validate_name(name)
 
@@ -43,7 +43,7 @@ class Rename(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         self.dest = Path(self.tmp.name) / "my-tool"
         n.copy_template(n.ROOT, self.dest)
-        self.edits = n.rename_tree(self.dest, "my-tool", "dummJo", "dummJo/rust-starter")
+        self.edits = n.rename_tree(self.dest, "my-tool", n.DEFAULT_OWNER, n.TEMPLATE_REPO)
 
     def read(self, rel):
         return (self.dest / rel).read_text(encoding="utf-8")
@@ -66,7 +66,7 @@ class Rename(unittest.TestCase):
         lock = self.read("Cargo.lock")
         self.assertIn('name = "my-tool-core"', lock)
         self.assertIn('name = "my-tool-cli"', lock)
-        self.assertIn("https://github.com/dummJo/my-tool", self.read("Cargo.toml"))
+        self.assertIn(f"https://github.com/{n.DEFAULT_OWNER}/my-tool", self.read("Cargo.toml"))
 
     def test_template_only_files_removed_and_no_leftovers(self):
         for rel in n.TEMPLATE_ONLY:
@@ -110,6 +110,58 @@ class Rename(unittest.TestCase):
         self.assertNotIn("template-only", doc)
         self.assertNotIn("Template button", doc)
 
+    def test_template_branding_is_not_carried_into_programs(self):
+        self.assertFalse((self.dest / "assets").exists())
+        for rel in ("assets/ferrule.svg", "docs/BRANDING.md", "scripts/test_brand_assets.py", "scripts/test_readme.py"):
+            self.assertFalse((self.dest / rel).exists(), rel)
+        brand = n.TEMPLATE_NAME.lower()
+        hits = [
+            p.relative_to(self.dest).as_posix()
+            for p in n.text_files(self.dest)
+            if p.name != "README.md" and brand in p.read_text(encoding="utf-8").lower()
+        ]
+        self.assertEqual(hits, [])
+
+    def test_template_slug_becomes_the_new_slug_everywhere(self):
+        ua = self.read("scripts/check_upstream.py")
+        self.assertIn(f"my-tool-upstream-check (https://github.com/{n.DEFAULT_OWNER}/my-tool)", ua)
+        self.assertNotIn(n.TEMPLATE_REPO, ua)
+        self.assertNotIn(n.TEMPLATE_REPO, self.read("Cargo.toml"))
+
+    def test_fork_slug_from_template_repo_option_is_replaced_too(self):
+        fork = "acme/forked-template"
+        dest = Path(self.tmp.name) / "from-fork"
+        n.copy_template(n.ROOT, dest)
+        cargo = dest / "Cargo.toml"
+        cargo.write_bytes(cargo.read_bytes().replace(n.TEMPLATE_REPO.encode(), fork.encode()))
+        n.rename_tree(dest, "from-fork", "acme", fork)
+        self.assertIn("https://github.com/acme/from-fork", cargo.read_text(encoding="utf-8"))
+        self.assertNotIn(fork, cargo.read_text(encoding="utf-8"))
+
+
+class TemplateRepoConstant(unittest.TestCase):
+    """The template slug lives in one constant; nothing else in the scripts or tests spells it out."""
+
+    def test_constant_is_a_valid_slug_and_names_the_template(self):
+        self.assertRegex(n.TEMPLATE_REPO, r"^[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9._-]+$")
+        self.assertEqual(n.TEMPLATE_REPO, f"{n.TEMPLATE_OWNER}/{n.TEMPLATE_NAME}")
+        self.assertEqual(n.DEFAULT_OWNER, n.TEMPLATE_OWNER)
+
+    def test_slug_is_not_spelled_out_in_other_tests(self):
+        for p in Path(__file__).parent.glob("test_*.py"):
+            self.assertNotIn(n.TEMPLATE_REPO, p.read_text(encoding="utf-8"), p.name)
+
+    def test_old_name_is_still_refused_as_a_program_name(self):
+        for name in sorted(n.LEGACY_TEMPLATE_NAMES):
+            with self.assertRaises(n.Fail):
+                n.validate_name(name)
+
+    def test_template_files_name_the_same_repository(self):
+        cargo = (n.ROOT / "Cargo.toml").read_text(encoding="utf-8")
+        self.assertIn(f'repository = "https://github.com/{n.TEMPLATE_REPO}"', cargo)
+        ua = (n.ROOT / "scripts" / "check_upstream.py").read_text(encoding="utf-8")
+        self.assertIn(f"{n.TEMPLATE_NAME}-upstream-check (https://github.com/{n.TEMPLATE_REPO})", ua)
+
 
 class LicenseRegression(unittest.TestCase):
     """The rename must refuse a tree that slid back to MIT."""
@@ -122,7 +174,7 @@ class LicenseRegression(unittest.TestCase):
 
     def rename_fails(self):
         with self.assertRaises(n.Fail) as ctx:
-            n.rename_tree(self.dest, "my-tool", "dummJo", "dummJo/rust-starter")
+            n.rename_tree(self.dest, "my-tool", n.DEFAULT_OWNER, n.TEMPLATE_REPO)
         self.assertIn("license policy violated", str(ctx.exception))
         return str(ctx.exception)
 
@@ -131,7 +183,7 @@ class LicenseRegression(unittest.TestCase):
         text = lic.read_text(encoding="utf-8")
         self.assertIn("Copyright (c) 2026 dummJo.", text)
         lic.write_text(text.replace("Copyright (c) 2026 dummJo.", "Copyright (c) 2027 Contoh Holder Lain."), encoding="utf-8")
-        n.rename_tree(self.dest, "my-tool", "dummJo", "dummJo/rust-starter")  # must not raise
+        n.rename_tree(self.dest, "my-tool", n.DEFAULT_OWNER, n.TEMPLATE_REPO)  # must not raise
         self.assertEqual(n.license_policy.problems(self.dest), [])
 
     def test_mit_license_text_detected(self):
@@ -208,7 +260,7 @@ class Flow(unittest.TestCase):
         self.assertNotIn("gh repo create", self.verbs())
 
     def test_typed_confirmation_proceeds(self):
-        with mock.patch("builtins.input", return_value="dummJo/my-tool"):
+        with mock.patch("builtins.input", return_value=f"{n.DEFAULT_OWNER}/my-tool"):
             rc, _, _ = self.main(tty=True)
         self.assertEqual(rc, 0)
         self.assertIn("gh repo create", self.verbs())
@@ -217,7 +269,7 @@ class Flow(unittest.TestCase):
         rc, out, err = self.main("--yes")
         self.assertEqual(rc, 0, err)
         create = next(c for c in self.cmds if c[:3] == ["gh", "repo", "create"])
-        self.assertEqual(create, ["gh", "repo", "create", "dummJo/my-tool", "--template", "dummJo/rust-starter", "--public"])
+        self.assertEqual(create, ["gh", "repo", "create", f"{n.DEFAULT_OWNER}/my-tool", "--template", n.TEMPLATE_REPO, "--public"])
         order = self.verbs()
         self.assertLess(order.index("gh repo view"), order.index("gh repo create"))
         self.assertLess(order.index("gh repo create"), order.index("gh repo clone"))
@@ -250,6 +302,58 @@ class Flow(unittest.TestCase):
             rc, _, err = self.main("--yes")
         self.assertEqual(rc, 1)
         self.assertNotIn("git commit", self.verbs())
+
+    def test_default_template_repo_is_used_and_shown_in_the_plan(self):
+        rc, out, _ = self.main("--dry-run")
+        self.assertEqual(rc, 0)
+        self.assertIn(f"gh repo create {n.DEFAULT_OWNER}/my-tool --template {n.TEMPLATE_REPO} --public", out)
+        view = next(c for c in self.cmds if c[:3] == ["gh", "repo", "view"] and "isTemplate" in c)
+        self.assertEqual(view[3], n.TEMPLATE_REPO)
+
+    def test_template_repo_option_overrides_the_default(self):
+        other = "acme/other-template"
+        rc, _, err = self.main("--yes", "--template-repo", other)
+        self.assertEqual(rc, 0, err)
+        create = next(c for c in self.cmds if c[:3] == ["gh", "repo", "create"])
+        self.assertEqual(create[create.index("--template") + 1], other)
+        view = next(c for c in self.cmds if c[:3] == ["gh", "repo", "view"] and "isTemplate" in c)
+        self.assertEqual(view[3], other)
+
+    def test_earlier_template_option_spelling_still_works(self):
+        other = "acme/other-template"
+        rc, _, err = self.main("--yes", "--template", other)
+        self.assertEqual(rc, 0, err)
+        create = next(c for c in self.cmds if c[:3] == ["gh", "repo", "create"])
+        self.assertEqual(create[create.index("--template") + 1], other)
+
+    def test_malformed_template_repo_runs_nothing(self):
+        for bad in ("ferrule", "a/b/c", "a b/c", "/x", "x/"):
+            self.cmds.clear()
+            rc, _, err = self.main("--yes", "--template-repo", bad)
+            self.assertEqual((rc, self.cmds), (1, []), bad)
+            self.assertIn("--template-repo", err)
+
+    def test_existing_checkout_folder_is_never_touched(self):
+        mine = self.parent / "my-tool"
+        mine.mkdir()
+        (mine / "notes.txt").write_text("keep me", encoding="utf-8")
+        for args in (("--yes",), ("--dry-run",)):
+            self.cmds.clear()
+            rc, out, err = self.main(*args)
+            self.assertNotIn("gh repo create", self.verbs())
+            self.assertNotIn("gh repo clone", self.verbs())
+            self.assertIn("already exists", err + out)
+            self.assertEqual(sorted(p.name for p in mine.iterdir()), ["notes.txt"])
+            self.assertEqual((mine / "notes.txt").read_text(encoding="utf-8"), "keep me")
+
+    def test_local_trial_refuses_an_existing_folder_and_leaves_it_alone(self):
+        mine = self.parent / "my-tool"
+        mine.mkdir()
+        (mine / "notes.txt").write_text("keep me", encoding="utf-8")
+        rc, _, err = self.main("--local-from", str(n.ROOT))
+        self.assertEqual(rc, 1)
+        self.assertIn("already exists", err)
+        self.assertEqual(sorted(p.name for p in mine.iterdir()), ["notes.txt"])
 
     def test_invalid_name_runs_nothing(self):
         out, err = io.StringIO(), io.StringIO()

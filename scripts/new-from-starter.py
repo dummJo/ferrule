@@ -7,7 +7,8 @@
 
 Real run, in order:
   1. preflight (gh, git, cargo, gh login, template flag, target repo must not exist yet)
-  2. `gh repo create <owner>/<name> --template <owner>/rust-starter --public`   (asks you to type the repo name)
+  2. `gh repo create <owner>/<name> --template dummJo/ferrule --public`   (asks you to type the repo name;
+     the template slug is TEMPLATE_REPO below, override with --template-repo OWNER/REPO)
   3. `gh repo clone` into <parent>/<name>
   4. rename starter-core / starter-cli / the `starter` binary, use-paths, tests, README, Cargo.lock; drop the
      template-only files (this script, its tests, docs/NEW-PROGRAM.md)
@@ -31,8 +32,12 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_OWNER = "dummJo"
-TEMPLATE_NAME = "rust-starter"
+# The one place that names the template repository. Everything else (flags, plan output, name checks, tests) reads it.
+TEMPLATE_REPO = "dummJo/ferrule"
+TEMPLATE_OWNER, TEMPLATE_NAME = TEMPLATE_REPO.split("/", 1)
+DEFAULT_OWNER = TEMPLATE_OWNER  # owner of the new repository unless --owner is given
+LEGACY_TEMPLATE_NAMES = {"rust-starter"}  # the template's former name; still refused as a program name
+REPO_SLUG_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9._-]+$")
 
 NAME_RE = re.compile(r"^[a-z][a-z0-9]*(-[a-z0-9]+)*$")
 MAX_NAME = 40  # `<name>-core` must stay a sane crate name
@@ -41,7 +46,15 @@ RESERVED = {"test", "core", "std", "alloc", "proc-macro", "build", "deps", "exam
 SKIP_DIRS = {".git", "target", "__pycache__"}
 TEXT_SUFFIXES = {".toml", ".rs", ".md", ".lock", ".py", ".yml", ".yaml", ".json"}
 # Present in the template only; meaningless in a program repository.
-TEMPLATE_ONLY = ["scripts/new-from-starter.py", "scripts/test_new_from_starter.py", "docs/NEW-PROGRAM.md"]
+TEMPLATE_ONLY = [
+    "scripts/new-from-starter.py",
+    "scripts/test_new_from_starter.py",
+    "docs/NEW-PROGRAM.md",
+    # Template branding: the logo, its test and the naming rules belong to the template, not to a program built on it.
+    "assets/ferrule.svg",
+    "scripts/test_brand_assets.py",
+    "docs/BRANDING.md",
+]
 
 CLONE_ATTEMPTS = 6  # a repo created from a template is populated asynchronously
 
@@ -63,7 +76,7 @@ def validate_name(name):
         raise Fail(f"invalid name {name!r}: use lowercase letters, digits and single hyphens, starting with a letter")
     if len(name) > MAX_NAME:
         raise Fail(f"name is longer than {MAX_NAME} characters")
-    if name in RESERVED or name == "starter" or name == TEMPLATE_NAME:
+    if name in RESERVED or name == "starter" or name == TEMPLATE_NAME or name in LEGACY_TEMPLATE_NAMES:
         raise Fail(f"name {name!r} is reserved or is the template's own name; choose another")
     return name
 
@@ -78,11 +91,16 @@ def derive(name):
 
 
 def replacements(name, owner, template):
-    """Ordered (regex, replacement) pairs applied to every text file. Order matters: slug first."""
+    """Ordered (regex, replacement) pairs applied to every text file. Order matters: slug first.
+
+    The template's files carry TEMPLATE_REPO. `template` (from --template-repo) is replaced as well when it differs,
+    e.g. a fork whose files name the fork.
+    """
     d = derive(name)
+    slugs = list(dict.fromkeys([TEMPLATE_REPO, template]))
     return [
-        (re.escape(template), f"{owner}/{name}"),
-        (r"rust-starter-upstream-check", f"{name}-upstream-check"),
+        *[(re.escape(slug), f"{owner}/{name}") for slug in slugs],
+        (re.escape(f"{TEMPLATE_NAME}-upstream-check"), f"{name}-upstream-check"),
         (r"starter-core", d["core"]),
         (r"starter-cli", d["cli"]),
         (r"starter_core", d["core_ident"]),
@@ -146,7 +164,10 @@ def text_files(root):
 def rename_tree(root, name, owner, template):
     """Rename the starter identifiers under `root`. Returns {relative path: number of edits}."""
     for rel in TEMPLATE_ONLY:
-        (root / rel).unlink(missing_ok=True)
+        gone = root / rel
+        gone.unlink(missing_ok=True)
+        if gone.parent != root and gone.parent.is_dir() and not any(gone.parent.iterdir()):
+            gone.parent.rmdir()  # e.g. assets/ once the logo is gone
     rules = [(re.compile(rx), rep) for rx, rep in replacements(name, owner, template)]
     edits = {}
     for p in text_files(root):
@@ -272,7 +293,7 @@ def run_checks(dest):
 
 def copy_template(src, dest):
     if not (src / "Cargo.toml").is_file() or not (src / "crates" / "starter-core").is_dir():
-        raise Fail(f"{src} does not look like the rust-starter template")
+        raise Fail(f"{src} does not look like the {TEMPLATE_NAME} template")
     shutil.copytree(src, dest, ignore=shutil.ignore_patterns(*SKIP_DIRS))
 
 
@@ -294,10 +315,17 @@ def print_plan(owner, name, template, visibility, dest, edits):
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description="New program repository from the rust-starter template.")
+    ap = argparse.ArgumentParser(description=f"New program repository from the {TEMPLATE_NAME} template.")
     ap.add_argument("name", help="repository / program name: lowercase kebab-case, e.g. my-tool")
     ap.add_argument("--owner", default=DEFAULT_OWNER)
-    ap.add_argument("--template", help=f"template repo (default <owner>/{TEMPLATE_NAME})")
+    ap.add_argument(
+        "--template-repo",
+        "--template",  # earlier spelling, kept so existing command lines keep working
+        dest="template_repo",
+        metavar="OWNER/REPO",
+        default=TEMPLATE_REPO,
+        help=f"GitHub template repository to create from (default {TEMPLATE_REPO})",
+    )
     ap.add_argument("--private", action="store_true", help="create a private repo (default: public)")
     ap.add_argument("--parent", type=Path, help="directory that will contain the new checkout (default: next to this one)")
     ap.add_argument("--dry-run", action="store_true", help="print the plan and run read-only checks only")
@@ -317,7 +345,9 @@ def main(argv=None):
 
 def run(a):
     name = validate_name(a.name)
-    template = a.template or f"{a.owner}/{TEMPLATE_NAME}"
+    template = a.template_repo
+    if not REPO_SLUG_RE.match(template):
+        raise Fail(f"invalid --template-repo {template!r}: expected OWNER/REPO")
     visibility = "private" if a.private else "public"
     parent = (a.parent or ROOT.parent).resolve()
     dest = parent / name

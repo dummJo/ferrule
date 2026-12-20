@@ -82,13 +82,13 @@ applies to such a copy, but the button invites it.
 
 Options, each needs a decision by dummJo (nothing here has been run):
 
-1. **Turn off the template flag**: `gh repo edit dummJo/rust-starter --template=false`. The repository stays visible
+1. **Turn off the template flag**: `gh repo edit dummJo/ferrule --template=false`. The repository stays visible
    but the button disappears.
 2. **Make the repository private**. Only people with access can see or copy it.
 3. **Leave it as is** and rely on the license alone.
 
 Effect on the internal workflow: `scripts/new-from-starter.py` creates programs with
-`gh repo create --template dummJo/rust-starter` and its preflight stops when the template flag is off. With option 1
+`gh repo create --template dummJo/ferrule` and its preflight stops when the template flag is off. With option 1
 (or option 2 with the flag off) the script fails until it is changed, for example to: clone this repository, copy the
 files without `.git` history, run the rename, then `gh repo create <owner>/<name> --private --source <dir>` and push.
 The alternative is to turn the flag back on only while creating a new program.
