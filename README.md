@@ -1,79 +1,214 @@
-# rust-starter
+<img src="assets/ferrule.svg" width="112" height="112" alt="Ferrule by DummVinci: three loose copper strands gathered into a blue crimped sleeve">
 
-A Rust workspace template: library + CLI split, strict lints, CI on three operating systems, dependency
-audit, and a tracked set of upstream developer tools. Use it as a GitHub template for new programs.
+# Ferrule by DummVinci
 
-## Layout
+A tidy Rust workspace for starting new programs.
 
+[![CI](https://github.com/dummJo/ferrule/actions/workflows/ci.yml/badge.svg)](https://github.com/dummJo/ferrule/actions/workflows/ci.yml)
+![License: proprietary, written permission required](https://img.shields.io/badge/license-proprietary-3F7FB8)
+![Minimum Rust version 1.97](https://img.shields.io/badge/rust-1.97%2B-D97757)
+
+Ferrule is a starter, not a finished program. It gives a new Rust program a Cargo workspace with a core library and a
+thin command line front end, strict lints, CI on Linux, Windows and macOS, a dependency policy, and a script that
+creates the repository of the next program from it. It is made by DummVinci for DummVinci's own programs and for
+people DummVinci has given written permission.
+
+The repository is public so it can be read. It is not open source: any use, copy or modification needs written
+permission (see [License](#license)). Version 0.1.0, `publish = false`, nothing is published to crates.io.
+
+## Try it
+
+You need a Rust toolchain (`rust-toolchain.toml` selects `stable`; the minimum is 1.97) and Python 3 for the scripts.
+From a checkout of this repository:
+
+```sh
+cargo run -p starter-cli --locked -- Jo
 ```
-crates/starter-core   library with the logic (unit tests)
-crates/starter-cli    thin binary `starter` (integration test against the built binary)
-scripts/check_upstream.py   is rust-anything / REA still current and still the same project?
-upstream.json         versions this template was last reviewed against
-scripts/new-from-starter.py new program repo from this template (see docs/NEW-PROGRAM.md)
-scripts/license_policy.py   fails if LICENSE / Cargo.toml drift back to MIT
-docs/DISTRIBUTION.md  what to ship, release hardening and its limits
+
+```text
+Hello, Jo!
 ```
+
+A blank name is refused by the library, and the binary exits with status 1:
+
+```sh
+cargo run -q -p starter-cli --locked -- " "
+```
+
+```text
+Error: name must not be empty
+```
+
+Both outputs come from a fresh clone of the repository, run on 2026-12-20 with rustc 1.99.1 on Windows 11.
+
+## What is in it
+
+| Part | What it contains | Where |
+| --- | --- | --- |
+| Core library | The logic, with unit tests. Errors are typed (`thiserror`). | `crates/starter-core` |
+| CLI | A thin binary named `starter`, with an integration test that runs the built binary. | `crates/starter-cli` |
+| Lints | `unsafe_code` forbidden, clippy `all` and `pedantic` as warnings, `unwrap`, `expect`, `dbg!` and `todo!` warned. CI turns warnings into errors. | `Cargo.toml`, `clippy.toml` |
+| CI | Format and clippy, tests on three operating systems, a minimum-Rust-version build, the Python scripts and their tests, `cargo-deny`. | `.github/workflows/ci.yml` |
+| Dependency policy | Advisories, yanked crates, license allow list and registry allow list. | `deny.toml` |
+| Upstream check | Compares the pinned versions of two tracked developer tools with their registries and flags a moved, archived, forked or relicensed upstream. Runs weekly. | `scripts/check_upstream.py`, `upstream.json`, `.github/workflows/upstream-watch.yml` |
+| New program generator | Creates a repository from this template, renames the crates and the binary, runs the checks, commits locally. | `scripts/new-from-starter.py` |
+| License guard | Fails if `LICENSE` or the manifests drift to another license. | `scripts/license_policy.py` |
+| Release settings | Symbols stripped, no debug info, thin LTO, abort on panic. What they do and do not achieve is in [Protection and its limits](#protection-and-its-limits). | `Cargo.toml`, `docs/DISTRIBUTION.md` |
+
+## How it is put together
+
+```mermaid
+flowchart LR
+  subgraph rust["Rust: crates/"]
+    cli["starter-cli<br/>binary: starter"] --> core["starter-core<br/>library"]
+  end
+  manifest["Cargo.toml<br/>version, lints, release profile"] --> rust
+  subgraph py["Python 3: scripts/"]
+    gen["new-from-starter.py"]
+    watch["check_upstream.py"]
+    pol["license_policy.py"]
+  end
+  pins["upstream.json"] --> watch
+  lic["LICENSE"] --> pol
+  gen --> prog["new program repository"]
+  ci[".github/workflows/ci.yml"] --> rust
+  ci --> py
+  weekly[".github/workflows/upstream-watch.yml<br/>weekly"] --> watch
+```
+
+In words: `starter-cli` depends on `starter-core`, and the shared version, lints and release profile live in the root
+`Cargo.toml`. Three Python scripts sit beside the crates: the generator, the upstream check and the license guard (it
+reads `LICENSE` and the manifests).
+CI builds and tests the crates and runs the scripts; a second workflow runs the upstream check every week.
+
+```text
+crates/starter-core        library with the logic
+crates/starter-cli         binary `starter`
+scripts/new-from-starter.py  new program repository from this template
+scripts/check_upstream.py    are the tracked developer tools still current?
+scripts/license_policy.py    fails if the license drifts
+assets/ferrule.svg         the mark above
+docs/                      guides, listed at the end
+```
+
+## Quality gates
+
+Each CI job has a local command. Run them before you commit.
+
+| CI job | What it checks | Local command |
+| --- | --- | --- |
+| `check` | Formatting, clippy with warnings as errors | `cargo fmt --all --check` and `cargo clippy --workspace --all-targets --all-features --locked -- -D warnings` |
+| `test` | Tests on Ubuntu, Windows and macOS | `cargo test --workspace --locked` |
+| `msrv` | The workspace builds with the `rust-version` in `Cargo.toml` | `cargo +1.97 check --workspace --all-targets --all-features --locked` |
+| `scripts` | License guard and the Python tests | `python scripts/license_policy.py` and `python -m unittest discover -s scripts -p "test_*.py"` |
+| `deny` | Advisories, licenses, sources | `cargo deny check` (`cargo install cargo-deny --locked`) |
+
+A local run on 2026-12-20, from the fresh clone above:
+
+```text
+$ cargo test --workspace --locked
+     Running tests\cli.rs
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+     Running unittests src\lib.rs
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+$ python scripts/license_policy.py
+license policy: OK
+
+$ python scripts/check_upstream.py --no-local
+[OK] rust-anything: pinned 6.3.0, latest 6.3.0
+[OK] rea: pinned 7.2.0, latest 7.2.0
+```
+
+`check_upstream.py` prints `OK`, `CHECK` (a real finding) or `UNKNOWN` (a lookup failed, for example a GitHub rate
+limit). With `--strict` the exit code is 0, 1 or 2 respectively. `docs/KNOWN-ISSUES.md` lists what has not been
+verified, including whether the workflows have run on a GitHub runner.
 
 ## Start a new program
 
 ```sh
-python scripts/new-from-starter.py my-tool --dry-run   # plan + read-only checks, creates nothing
+python scripts/new-from-starter.py my-tool --dry-run   # plan and read-only checks, creates nothing
 python scripts/new-from-starter.py my-tool             # asks you to type owner/name, then creates it
 ```
 
-It creates the repo from this template, clones it, renames `starter-core`, `starter-cli` and the `starter` binary,
-runs fmt, clippy `-D warnings` and tests, and commits locally (nothing is pushed). Details and limits:
-`docs/NEW-PROGRAM.md`. New repositories are created **public** unless you pass `--private`. Public means visible, not
-open source (see License below), so no prices/rates, client data or credentials in them.
+```mermaid
+flowchart LR
+  a["preflight<br/>gh login, template flag,<br/>target must not exist"] --> b["gh repo create<br/>from the template"]
+  b --> c["gh repo clone"]
+  c --> d["rename crates,<br/>binary and slug"]
+  d --> e["fmt, clippy -D warnings,<br/>tests"]
+  e --> f["local commit<br/>nothing is pushed"]
+```
 
-By hand instead: click **Use this template**, search and replace `starter-core`, `starter-cli`, `starter` and
-`starter_core`, update `repository` in `Cargo.toml`, run `cargo test --workspace`. Keep `LICENSE` as it is.
+The template slug is one constant, `TEMPLATE_REPO` in `scripts/new-from-starter.py`; `--template-repo OWNER/REPO`
+overrides it. The script refuses to touch a folder or repository that already exists. New repositories are created
+public unless you pass `--private`. Public means visible, not open source, so keep prices, client data and credentials
+out of them.
+
+You can try the rename without GitHub. This copies the checkout, renames it and stops before the checks:
+
+```sh
+python scripts/new-from-starter.py my-tool --local-from . --parent <parent> --skip-checks
+```
+
+```text
+OK: <parent>\my-tool renamed to my-tool
+```
+
+The result has `crates/my-tool-core` and `crates/my-tool-cli`, and the binary is `my-tool`. Run without `--skip-checks`
+it also runs fmt, clippy and the tests on the copy. Details and limits: [docs/NEW-PROGRAM.md](docs/NEW-PROGRAM.md).
+
+## Languages and tooling
+
+Programs made from Ferrule are Rust programs. The scripts in `scripts/` are Python 3, standard library only: the
+generator, the upstream check, the license guard and their tests. CI runs them, so Python 3 is needed to use the
+generator and to run the full local checks, not to build a program.
+
+## Protection and its limits
+
+The release profile and the repository rules reduce what a build gives away by accident. They do not stop anyone from
+analyzing it.
+
+| In place | What it does | What it does not do |
+| --- | --- | --- |
+| `strip = "symbols"`, `debug = false` | Removes the symbol table and debug info from release builds. | Does not hide the program's logic; a stripped Rust binary can still be disassembled. |
+| `lto = "thin"`, `codegen-units = 1`, `panic = "abort"` | Smaller code, no unwinding. | These are size settings, not protection. They also remove backtraces. |
+| Path remapping, documented | Keeps your home directory out of a release binary when you build with `--remap-path-prefix`. | It is a build flag you must set; the default build can contain local paths. |
+| Do-not-publish list | Names what must not leave the machine: `target/`, symbol files, credentials, local paths, prices, client data. | It is a checklist, not a script. There is no automated release package or allow list in this repository yet. |
+| `LICENSE` | Use, copying and reverse engineering need written permission, as far as the law allows such a restriction. | A license is a legal term, not a technical barrier. |
+
+Published source and compiled Rust binaries can still be analyzed and reverse engineered. What limits use is the
+license, access control over who sees the repository and who receives binaries, and keeping secrets out of anything you
+ship. Details and the measurement behind the path remapping: [docs/DISTRIBUTION.md](docs/DISTRIBUTION.md).
 
 ## License
 
-**Proprietary: DummVinci Proprietary License (Written Permission Required)**, see `LICENSE`. Copyright (c) 2026
-dummJo.
+DummVinci Proprietary License (Written Permission Required), see `LICENSE`. Copyright (c) 2026 dummJo.
 
-- This repository being public does **not** make it open source. Any use, copy, modification, distribution or
-  derivative work needs prior **written** permission from dummJo that names the recipient, the scope and the period.
-  Using, downloading or forking the code, or no reply, is not permission. Requests can be refused without a reason.
+- This repository being public does not make it open source. Any use, copy, modification, distribution or derivative
+  work needs prior written permission from dummJo that names the recipient, the scope and the period. Using,
+  downloading or forking the code, or no reply, is not permission. Requests can be refused without a reason.
+- To ask for permission, use the contact listed on the profile https://github.com/dummJo. Do not put confidential
+  data, personal data, prices or credentials in public issues or discussions.
 - Reverse engineering, decompiling or disassembling binaries built from it is not allowed, to the extent the law
   permits such a restriction; rights that the law gives you and that cannot be waived by contract still apply.
 - Viewing and forking within GitHub as allowed by GitHub's Terms of Service is not taken away, and not extended.
-- To ask for permission, use the contact listed on the profile https://github.com/dummJo. Do not put confidential data,
-  personal data, prices or credentials in public issues or discussions.
 - Earlier versions: every commit before `0843b72` (the commit that introduced this proprietary license) contains the
   MIT `LICENSE`; the last commit under MIT is `f7b2c2c`. Check it with `git merge-base --is-ancestor f7b2c2c 0843b72`
   and `git log --format=%h -- LICENSE` (only `35a027b` and `0843b72` touch the file). MIT rights already received for
   those commits, and the copies people already have, are not withdrawn, and the history is not rewritten. The
   proprietary license applies to `0843b72` and later commits.
 - Third-party dependencies (Cargo crates, GitHub Actions) keep their own licenses.
-- **Programs created from this template use the same license by default** (`LICENSE` is copied and `license-file` is
-  kept in `Cargo.toml`). The copyright holder line in `LICENSE` may be adjusted for a program; do not remove the
-  written-permission terms or switch to another license (such as MIT) without a decision by dummJo.
-  `python scripts/license_policy.py` and its tests fail if the license drifts back to MIT.
+- Programs created from this template use the same license by default (`LICENSE` is copied and `license-file` is
+  kept in `Cargo.toml`). The copyright holder line may be adjusted for a program; do not remove the written-permission
+  terms or switch to another license without a decision by dummJo. `python scripts/license_policy.py` and its tests
+  fail if the license drifts back to MIT.
 
-What hardening the release build has, and what it does not protect: `docs/DISTRIBUTION.md`.
+## Documents
 
-## Local checks (same as CI)
-
-```sh
-cargo fmt --all --check
-cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
-cargo test --workspace --locked
-cargo deny check        # cargo install cargo-deny --locked
-python -m unittest discover -s scripts -p "test_*.py"
-python scripts/check_upstream.py
-```
-
-`check_upstream.py` prints `OK`, `CHECK` (a real finding) or `UNKNOWN` (a lookup failed, e.g. GitHub rate limit; it
-reads `GITHUB_TOKEN`, `GH_TOKEN` or `gh auth token`). With `--strict` the exit code is 0 / 1 / 2 respectively.
-
-## Notes
-
-- `rust-version = "1.97"` matches what rust-anything 6.3.0 requires; CI checks it (`msrv` job). Raise it only when you
-  need to.
-- `panic = "abort"`, `strip` and `debug = false` in the release profile make smaller binaries but remove backtraces;
-  change them if you need to debug release builds.
-- See `docs/TOOLS.md` before using rust-anything or REA, and `docs/KNOWN-ISSUES.md` for what is not fixed yet.
+- [docs/NEW-PROGRAM.md](docs/NEW-PROGRAM.md): the generator, what it renames, its limits.
+- [docs/DISTRIBUTION.md](docs/DISTRIBUTION.md): what to ship, release settings, what they do not protect.
+- [docs/KNOWN-ISSUES.md](docs/KNOWN-ISSUES.md): what is not fixed or not verified, and why.
+- [docs/TOOLS.md](docs/TOOLS.md): the two tracked developer tools; read it before using them.
+- [docs/BRANDING.md](docs/BRANDING.md): name, tagline, About text, topics and naming rules.
+- [AGENTS.md](AGENTS.md): rules for coding agents working in this workspace.
