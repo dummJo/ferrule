@@ -151,8 +151,9 @@ The offline command above uses cached Cargo dependencies and does not need `gh`.
 `crates/my-tool-core`, `crates/my-tool-cli`, and a `my-tool` binary. An existing target folder is never overwritten.
 
 Ferrule is public but is not a GitHub template repository. There is no **Use this template** button; public clone and
-fork remain available. Neither grants permission beyond the applicable license or GitHub's Terms of Service. The
-script never pushes and creates a GitHub repository only with `--create-remote`. See [the generator guide](docs/NEW-PROGRAM.md).
+fork remain available. The button is a GitHub shortcut, not a license control. Use `--method template` only for an
+explicit GitHub creation from another repository already marked as a template. Both methods require `--create-remote`
+to create a GitHub repository; the script never pushes. See [the generator guide](docs/NEW-PROGRAM.md).
 
 ## Languages and tooling
 

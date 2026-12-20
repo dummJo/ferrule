@@ -44,6 +44,7 @@ TEMPLATE_ONLY = [
     "scripts/test_brand_assets.py",
     "scripts/test_readme.py",
     "docs/BRANDING.md",
+    "docs/site/index.html",
 ]
 
 CLONE_ATTEMPTS = 6  # a repo created from a template is populated asynchronously
@@ -168,6 +169,9 @@ def text_files(root):
 
 def rename_tree(root, name, owner, template):
     """Rename the starter identifiers under `root`. Returns {relative path: number of edits}."""
+    for path in root.rglob("*"):
+        if path.is_symlink():
+            raise Fail(f"cannot rename a checkout containing a symbolic link: {path.relative_to(root)}")
     for rel in TEMPLATE_ONLY:
         gone = root / rel
         gone.unlink(missing_ok=True)
@@ -385,11 +389,13 @@ def run(a):
     create = ["gh", "repo", "create", target, f"--{visibility}"]
     if from_template:
         create[4:4] = ["--template", template]
+    else:
+        create += ["--source", ".", "--remote", "origin"]
     print(f"Plan for {target} (method: {a.method}) in {dest}")
     if not from_template:
         print(f"  clone {source}, keep LICENSE and initialize fresh Git history with no remote")
     if a.create_remote:
-        print("  " + " ".join(create) + ("" if from_template else " (empty, after local checks and commit)"))
+        print("  " + " ".join(create) + ("" if from_template else " (after local checks and commit; sets origin without pushing)"))
     print("  rename crates and binary; run license and Rust guards")
     if not a.skip_checks:
         print("  run fmt, locked clippy and tests, then commit locally; never push")
@@ -423,7 +429,7 @@ def run(a):
         ["git", "commit", "-m", f"Start {name}"], cwd=dest
     ).returncode:
         raise Fail(f"checks passed but the commit failed; review `git -C {dest} status`")
-    if a.create_remote and not from_template and sh(create).returncode:
+    if a.create_remote and not from_template and sh(create, cwd=dest).returncode:
         raise Fail(f"gh repo create failed; the verified local commit remains in {dest}")
     print(f"\nOK: {name} renamed, verified and committed locally in {dest}. Nothing was pushed.")
     return 0

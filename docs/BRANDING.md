@@ -40,7 +40,8 @@ Website: leave empty.
 Topics: `rust`, `cargo-workspace`, `cli`, `scaffolding`, `dummvinci`
 
 Ferrule is a public starter repository, not a GitHub template. Present the copy-based generator in the README; do not
-link to or advertise a template button.
+link to or advertise a template button. Turning off the button leaves public clone and fork available and does not
+change the license.
 
 Wording that must not appear in the About box, topics, README or release notes: open source (except in the sentence
 "not open source"), free to use, MIT, community project, contributions welcome, Rust-only, secure, hardened,

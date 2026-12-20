@@ -60,11 +60,15 @@ measurement method, source archive exclusions and release checklist. Report conc
 <!-- template-only:start -->
 ## Public repository access (Ferrule)
 
-Ferrule is public, but GitHub does not show a **Use this template** button. Public clone and fork remain available.
+Ferrule is public and its GitHub template flag is off. That removes the **Use this template** button, not public access
+or the ability to clone or fork. The button is a shortcut, not a license control.
 Visibility and the ability to clone or fork do not grant permission to use, modify or distribute the current software
 beyond `LICENSE` and applicable law. Section 6 preserves GitHub platform rights within their terms; section 7 preserves
 third-party terms. Section 8 leaves earlier versions published under MIT available under MIT for those versions.
 
-The [new-program generator](NEW-PROGRAM.md) defaults to copying committed files into a fresh local Git history, not
-creating a GitHub repository. It keeps `LICENSE` and never pushes.
+The [new-program generator](NEW-PROGRAM.md) defaults to copying committed files into a fresh local Git history. Use
+`--local-only --source-dir .` from a Ferrule checkout to avoid GitHub entirely. Use `--method template --create-remote`
+only with a different source that is already a GitHub template. The generator keeps `LICENSE` and never pushes.
+
+Owner reference: `gh repo edit dummJo/ferrule --template=false` turns the flag off. No action is needed while it is off.
 <!-- template-only:end -->

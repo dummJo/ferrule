@@ -33,8 +33,8 @@ Copy removes only the clone's `.git` metadata to discard the source history and 
 repository. After the rename and license and language guards, it runs `cargo fmt --all`, `cargo fmt --all --check`,
 `cargo clippy --workspace --all-targets --all-features --locked -- -D warnings`, and `cargo test --workspace --locked`.
 A passing run creates one initial commit and no Git remote. On failure inspect the destination before retrying;
-existing targets are never overwritten. `--skip-checks` creates the renamed checkout and runs the guards, but skips
-Cargo and the commit.
+existing targets are never overwritten. The generator refuses symbolic links in the checkout rather than following
+one outside it. `--skip-checks` runs the rename and the guards, but skips Cargo and the commit.
 
 ## What the rename touches
 
@@ -50,9 +50,9 @@ Cargo and the commit.
 
 Removed from the new repo because they belong to Ferrule: `scripts/new-from-starter.py`,
 `scripts/test_new_from_starter.py`, `docs/NEW-PROGRAM.md`, and Ferrule's branding (`assets/ferrule.svg`,
-`scripts/test_brand_assets.py`, `scripts/test_readme.py`, `docs/BRANDING.md`). A program does not inherit the Ferrule
-name or logo; see `docs/BRANDING.md` for the naming rules. Kept: CI, `deny.toml`, `scripts/check_upstream.py` and its
-tests, `upstream.json`, `docs/TOOLS.md`, `docs/KNOWN-ISSUES.md`, `docs/DISTRIBUTION.md` (without its Ferrule-specific
+`scripts/test_brand_assets.py`, `scripts/test_readme.py`, `docs/BRANDING.md`, `docs/site/index.html`). A program does
+not inherit the Ferrule name or logo; see `docs/BRANDING.md` for the naming rules. Kept: CI, `deny.toml`,
+`scripts/check_upstream.py` and its tests, `upstream.json`, `docs/TOOLS.md`, `docs/KNOWN-ISSUES.md`, `docs/DISTRIBUTION.md` (without its Ferrule-specific
 section), `scripts/license_policy.py` and its tests, and `LICENSE`: the DummVinci Proprietary License (Written
 Permission Required). The copyright holder line may be adjusted; do not remove the written-permission terms or switch
 to MIT or another license without a decision by dummJo.
@@ -70,15 +70,15 @@ tests, the default-empty `rust-guard-allow.toml` and the [language policy](LANGU
 
 The generator never pushes. `--create-remote` explicitly requests creating a GitHub repository, requires authenticated
 `gh`, and asks for a typed `owner/name` confirmation unless `--yes` is given. `--owner` defaults to `dummJo`.
-Creation uses public visibility unless `--private` is passed. In copy mode it creates an empty repository only after the
-local commit, without adding a remote to that commit's checkout. `--dry-run` never creates a repository; with explicit
-remote creation it can run read-only GitHub preflight checks. The remote creation calls are covered by tests with a fake
-`gh`, not by live creation tests.
+Creation uses public visibility unless `--private` is passed. In copy mode it creates an empty GitHub repository only
+after the local commit and sets it as `origin`, without pushing. `--dry-run` never creates a repository; when you
+request remote creation it can run read-only GitHub preflight checks. Tests simulate these calls without contacting GitHub.
 
 `--method template` is an explicit opt-in for another GitHub source already marked as a template. It requires
 `--create-remote` and checks `isTemplate` before attempting creation. Ferrule is not a GitHub template repository and
 has no **Use this template** button. An explicit template request for Ferrule fails and points back to copy mode.
-Public clone and fork are still available; GitHub access is not a license grant.
+Disabling the template flag only removes the shortcut: the code remains public and people can still clone or fork it.
+The button is not a license control, and access through GitHub is not a license grant.
 
 ## License of the new program
 

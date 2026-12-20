@@ -2,7 +2,7 @@
 
     python -m unittest discover -s scripts -p "test_*.py"
 
-Set STARTER_E2E=1 to also run the real cargo fmt/clippy/test on a renamed copy (slow, needs cargo).
+Set STARTER_E2E=1 to check and package a renamed copy offline (needs cached Cargo dependencies).
 """
 
 import contextlib
@@ -11,8 +11,11 @@ import io
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
+import tomllib
 import unittest
+import zipfile
 from pathlib import Path
 from unittest import mock
 
@@ -84,6 +87,30 @@ class Rename(unittest.TestCase):
         self.assertTrue(self.read("README.md").startswith("# my-tool\n"))
         for p in n.text_files(self.dest):
             self.assertNotIn(b"\r", p.read_bytes(), p.name)
+
+    def test_rename_refuses_a_link_to_a_file_outside_the_checkout(self):
+        dest = Path(self.tmp.name) / "with-link"
+        copy_fixture(n.ROOT, dest)
+        sentinel = self.dest / "notes.txt"
+        sentinel.write_text("keep me", encoding="utf-8")
+        readme = dest / "README.md"
+        readme.unlink()
+        try:
+            readme.symlink_to(sentinel)
+        except (NotImplementedError, OSError) as exc:
+            self.skipTest(f"cannot create symlinks on this host: {exc}")
+        with self.assertRaisesRegex(n.Fail, "symbolic link.*README.md"):
+            n.rename_tree(dest, "my-tool", n.DEFAULT_OWNER, n.TEMPLATE_REPO)
+        self.assertEqual(sentinel.read_text(encoding="utf-8"), "keep me")
+
+    def test_ferrule_site_is_not_carried_into_programs(self):
+        dest = Path(self.tmp.name) / "with-site"
+        copy_fixture(n.ROOT, dest)
+        site = dest / "docs/site"
+        site.mkdir(exist_ok=True)
+        (site / "index.html").write_text("Ferrule site", encoding="utf-8")
+        n.rename_tree(dest, "my-tool", n.DEFAULT_OWNER, n.TEMPLATE_REPO)
+        self.assertFalse(site.exists())
 
     def test_upstream_tooling_survives(self):
         self.assertTrue((self.dest / "scripts/check_upstream.py").is_file())
@@ -319,12 +346,13 @@ class Flow(unittest.TestCase):
         self.assertFalse(any(c[0] == "gh" for c in self.cmds))
         self.assertIn("git init --template=", self.verbs())
 
-    def test_copy_remote_is_empty_and_created_after_local_commit(self):
+    def test_copy_remote_is_attached_after_local_commit(self):
         rc, _, err = self.main("--create-remote", "--yes")
         self.assertEqual(rc, 0, err)
         order = self.verbs()
         create = self.cmds[order.index("gh repo create")]
-        self.assertEqual(create, ["gh", "repo", "create", f"{n.DEFAULT_OWNER}/my-tool", "--public"])
+        n.sh.assert_any_call(create, cwd=self.parent / "my-tool")
+        self.assertEqual(create, ["gh", "repo", "create", f"{n.DEFAULT_OWNER}/my-tool", "--public", "--source", ".", "--remote", "origin"])
         self.assertLess(order.index("git commit -m"), order.index("gh repo create"))
         self.assertFalse(any("isTemplate" in c or "push" in c for c in self.cmds))
 
@@ -333,6 +361,12 @@ class Flow(unittest.TestCase):
         self.assertEqual(rc, 1)
         self.assertIn("requires --create-remote", err)
         self.assertNotIn("gh repo create", self.verbs())
+
+    def test_local_only_blocks_template_without_gh(self):
+        rc, _, err = self.main("--local-only", "--method", "template")
+        self.assertEqual(rc, 1)
+        self.assertIn("requires --method copy", err)
+        self.assertEqual(self.cmds, [])
 
     def test_local_only_blocks_remote_creation(self):
         rc, _, err = self.main("--local-only", "--create-remote", "--yes")
@@ -375,7 +409,8 @@ class Flow(unittest.TestCase):
     def test_private_flag(self):
         self.main("--create-remote", "--yes", "--private")
         create = next(c for c in self.cmds if c[:3] == ["gh", "repo", "create"])
-        self.assertEqual(create[-1], "--private")
+        self.assertIn("--private", create)
+        self.assertNotIn("--public", create)
 
     def test_existing_repo_blocks_create(self):
         self.target_exists = True
@@ -486,7 +521,7 @@ class Flow(unittest.TestCase):
 
 @unittest.skipUnless(os.environ.get("STARTER_E2E"), "set STARTER_E2E=1 to run cargo on a renamed copy")
 class EndToEnd(unittest.TestCase):
-    def test_default_copy_uses_committed_head_and_passes_offline_checks(self):
+    def test_default_copy_checks_and_packages_committed_head_offline(self):
         def git(repo, *args):
             return subprocess.check_output(["git", "-C", str(repo), *args], text=True).strip()
 
@@ -498,7 +533,10 @@ class EndToEnd(unittest.TestCase):
             origin = git(source, "remote", "get-url", "origin")
             tracked = source / "AGENTS.md"
             committed = tracked.read_bytes()
-            tracked.write_bytes(committed + b"\nsource-only tracked edit\n")
+            staged = committed + b"\nsource-only staged edit\n"
+            tracked.write_bytes(staged)
+            git(source, "add", "AGENTS.md")
+            tracked.write_bytes(staged + b"source-only unstaged edit\n")
             (source / "untracked.txt").write_text("source-only untracked file", encoding="utf-8")
             (source / "target").mkdir()
             (source / "target/source-sentinel").write_text("source-only build output", encoding="utf-8")
@@ -522,7 +560,13 @@ class EndToEnd(unittest.TestCase):
                 for role in ("AUTHOR", "COMMITTER")
                 for field, value in (("NAME", "Ferrule E2E"), ("EMAIL", "ferrule@example.invalid"))
             }
-            with mock.patch.dict(os.environ, identity), mock.patch.object(n, "sh", wraps=real_sh) as commands:
+            offline = {
+                **identity,
+                "CARGO_NET_OFFLINE": "true",
+                "GIT_ALLOW_PROTOCOL": "file",
+                "CARGO_TARGET_DIR": str(tmp / "cargo-target"),
+            }
+            with mock.patch.dict(os.environ, offline), mock.patch.object(n, "sh", wraps=real_sh) as commands:
                 self.assertEqual(n.main(argv), 0)
             for call in commands.call_args_list:
                 self.assertNotEqual(call.args[0][0], "gh")
@@ -534,13 +578,43 @@ class EndToEnd(unittest.TestCase):
             self.assertEqual((target / "LICENSE").read_bytes(), (source / "LICENSE").read_bytes())
             self.assertNotIn(b"source-only", (target / "AGENTS.md").read_bytes())
             self.assertFalse((target / "untracked.txt").exists())
-            self.assertFalse((target / "target/source-sentinel").exists())
+            self.assertFalse((target / "target").exists())
             self.assertTrue((target / "crates/e2e-demo-cli").is_dir())
             self.assertEqual(git(source, "rev-parse", "HEAD"), head)
             self.assertEqual(git(source, "remote", "get-url", "origin"), origin)
             self.assertEqual(git(source, "status", "--porcelain", "--ignored"), status)
-            self.assertEqual(tracked.read_bytes(), committed + b"\nsource-only tracked edit\n")
+            self.assertEqual(tracked.read_bytes(), staged + b"source-only unstaged edit\n")
+            self.assertEqual(git(source, "show", ":AGENTS.md"), staged.decode().strip())
+            self.assertEqual((source / "untracked.txt").read_text(encoding="utf-8"), "source-only untracked file")
             self.assertEqual((source / "target/source-sentinel").read_text(encoding="utf-8"), "source-only build output")
+
+            license_file = target / "LICENSE"
+            holder = b"Copyright (c) 2027 Example Holder."
+            license_file.write_bytes(license_file.read_bytes().replace(b"Copyright (c) 2026 dummJo.", holder, 1))
+            self.assertIn(holder, license_file.read_bytes())
+
+            out = tmp / "release"
+            for script, args in (
+                ("license_policy.py", []),
+                ("test_license_policy.py", []),
+                ("rust_only_guard.py", []),
+                ("package_release.py", ["--out", str(out)]),
+            ):
+                subprocess.run([sys.executable, f"scripts/{script}", *args], cwd=target, env=os.environ | offline, check=True)
+            packages = list(out.glob("*.zip"))
+            self.assertEqual(len(packages), 1)
+            self.assertTrue(packages[0].name.startswith(f"{target.name}-cli-"))
+            manifest = tomllib.loads((target / "dist/release-manifest.toml").read_text(encoding="utf-8"))
+            binary = target.name + (".exe" if os.name == "nt" else "")
+            with zipfile.ZipFile(packages[0]) as archive:
+                members = archive.namelist()
+                self.assertCountEqual(members, [binary, *manifest["allow"]["files"]])
+                self.assertIn(holder, archive.read("LICENSE"))
+                extracted = Path(archive.extract(binary, tmp / "extracted"))
+            extracted.chmod(0o755)
+            result = subprocess.run([str(extracted), "--help"], text=True, capture_output=True, check=True)
+            self.assertIn(f"Usage: {binary} <NAME>", result.stdout)
+            print(f"ZIP members: {', '.join(sorted(members))}\n{result.stdout}", flush=True)
 
 
 if __name__ == "__main__":
