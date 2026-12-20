@@ -1,0 +1,207 @@
+"""Tests for scripts/new-from-starter.py. No network, no GitHub: `sh` is replaced by a recording fake.
+
+    python -m unittest discover -s scripts -p "test_*.py"
+
+Set STARTER_E2E=1 to also run the real cargo fmt/clippy/test on a renamed copy (slow, needs cargo).
+"""
+
+import contextlib
+import importlib.util
+import io
+import os
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+SPEC = importlib.util.spec_from_file_location("new_from_starter", Path(__file__).with_name("new-from-starter.py"))
+n = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(n)
+
+
+class Names(unittest.TestCase):
+    def test_valid(self):
+        for name in ("my-tool", "a", "tool2", "a-b-c"):
+            self.assertEqual(n.validate_name(name), name)
+
+    def test_invalid(self):
+        for name in ("", "My-Tool", "9tool", "a--b", "-a", "a-", "a_b", "a b", "a/b", "x" * 41, "starter", "rust-starter", "test"):
+            with self.assertRaises(n.Fail, msg=name):
+                n.validate_name(name)
+
+    def test_derive(self):
+        self.assertEqual(
+            n.derive("my-tool"),
+            {"name": "my-tool", "core": "my-tool-core", "cli": "my-tool-cli", "core_ident": "my_tool_core"},
+        )
+
+
+class Rename(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.dest = Path(self.tmp.name) / "my-tool"
+        n.copy_template(n.ROOT, self.dest)
+        self.edits = n.rename_tree(self.dest, "my-tool", "dummJo", "dummJo/rust-starter")
+
+    def read(self, rel):
+        return (self.dest / rel).read_text(encoding="utf-8")
+
+    def test_crates_and_binary_renamed(self):
+        self.assertTrue((self.dest / "crates/my-tool-core/Cargo.toml").is_file())
+        self.assertTrue((self.dest / "crates/my-tool-cli/Cargo.toml").is_file())
+        self.assertFalse((self.dest / "crates/starter-core").exists())
+        cli = self.read("crates/my-tool-cli/Cargo.toml")
+        self.assertIn('name = "my-tool-cli"', cli)
+        self.assertIn('name = "my-tool"\npath = "src/main.rs"', cli)
+        self.assertIn("my-tool-core.workspace = true", cli)
+        self.assertIn('my-tool-core = { path = "crates/my-tool-core" }', self.read("Cargo.toml"))
+
+    def test_use_paths_and_tests(self):
+        self.assertIn("my_tool_core::greet", self.read("crates/my-tool-cli/src/main.rs"))
+        self.assertIn("CARGO_BIN_EXE_my-tool", self.read("crates/my-tool-cli/tests/cli.rs"))
+
+    def test_lock_and_repository(self):
+        lock = self.read("Cargo.lock")
+        self.assertIn('name = "my-tool-core"', lock)
+        self.assertIn('name = "my-tool-cli"', lock)
+        self.assertIn("https://github.com/dummJo/my-tool", self.read("Cargo.toml"))
+
+    def test_template_only_files_removed_and_no_leftovers(self):
+        for rel in n.TEMPLATE_ONLY:
+            self.assertFalse((self.dest / rel).exists(), rel)
+        self.assertEqual(n.leftovers(self.dest), [])
+
+    def test_readme_generated_and_lf_only(self):
+        self.assertTrue(self.read("README.md").startswith("# my-tool\n"))
+        for p in n.text_files(self.dest):
+            self.assertNotIn(b"\r", p.read_bytes(), p.name)
+
+    def test_upstream_tooling_survives(self):
+        self.assertTrue((self.dest / "scripts/check_upstream.py").is_file())
+        self.assertTrue((self.dest / "upstream.json").is_file())
+
+
+class Flow(unittest.TestCase):
+    """The GitHub flow with a fake `sh`: checks ordering and that nothing is created without consent."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.parent = Path(self.tmp.name)
+        self.cmds = []
+        self.is_template = "true"
+        self.target_exists = False
+        for target, kw in (
+            ("sh", {"side_effect": self.fake_sh}),
+            ("need", {}),
+            ("run_checks", {}),
+        ):
+            p = mock.patch.object(n, target, **kw)
+            p.start()
+            self.addCleanup(p.stop)
+
+    def fake_sh(self, cmd, cwd=None, capture=False):
+        self.cmds.append(list(cmd))
+        done = lambda rc=0, out="", err="": subprocess.CompletedProcess(cmd, rc, out, err)  # noqa: E731
+        if cmd[:3] == ["gh", "repo", "view"]:
+            if "isTemplate" in cmd:
+                return done(out=self.is_template + "\n")
+            return done() if self.target_exists else done(1, err="GraphQL: Could not resolve to a Repository")
+        if cmd[:3] == ["gh", "repo", "clone"]:
+            n.copy_template(n.ROOT, Path(cmd[4]))
+        return done()
+
+    def main(self, *args, tty=False):
+        argv = ["my-tool", "--parent", str(self.parent), *args]
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err), mock.patch("sys.stdin.isatty", return_value=tty):
+            rc = n.main(argv)
+        return rc, out.getvalue(), err.getvalue()
+
+    def verbs(self):
+        return [" ".join(c[:3]) for c in self.cmds]
+
+    def test_dry_run_creates_nothing(self):
+        rc, out, _ = self.main("--dry-run")
+        self.assertEqual(rc, 0)
+        self.assertNotIn("gh repo create", self.verbs())
+        self.assertNotIn("gh repo clone", self.verbs())
+        self.assertIn("nothing was created", out)
+        self.assertFalse((self.parent / "my-tool").exists())
+
+    def test_no_consent_no_create(self):
+        rc, _, err = self.main()  # not a tty and no --yes
+        self.assertEqual(rc, 1)
+        self.assertIn("--yes", err)
+        self.assertNotIn("gh repo create", self.verbs())
+
+    def test_wrong_typed_confirmation_no_create(self):
+        with mock.patch("builtins.input", return_value="nope"):
+            rc, _, err = self.main(tty=True)
+        self.assertEqual(rc, 1)
+        self.assertIn("did not match", err)
+        self.assertNotIn("gh repo create", self.verbs())
+
+    def test_typed_confirmation_proceeds(self):
+        with mock.patch("builtins.input", return_value="dummJo/my-tool"):
+            rc, _, _ = self.main(tty=True)
+        self.assertEqual(rc, 0)
+        self.assertIn("gh repo create", self.verbs())
+
+    def test_yes_flow_order_and_arguments(self):
+        rc, out, err = self.main("--yes")
+        self.assertEqual(rc, 0, err)
+        create = next(c for c in self.cmds if c[:3] == ["gh", "repo", "create"])
+        self.assertEqual(create, ["gh", "repo", "create", "dummJo/my-tool", "--template", "dummJo/rust-starter", "--public"])
+        order = self.verbs()
+        self.assertLess(order.index("gh repo view"), order.index("gh repo create"))
+        self.assertLess(order.index("gh repo create"), order.index("gh repo clone"))
+        self.assertLess(order.index("gh repo clone"), order.index("git add -A"))
+        self.assertTrue((self.parent / "my-tool/crates/my-tool-core").is_dir())
+        self.assertNotIn("push", [c[1] for c in self.cmds if c[0] == "git"])
+        self.assertIn("git commit -m", order)
+
+    def test_private_flag(self):
+        self.main("--yes", "--private")
+        create = next(c for c in self.cmds if c[:3] == ["gh", "repo", "create"])
+        self.assertEqual(create[-1], "--private")
+
+    def test_existing_repo_blocks_create(self):
+        self.target_exists = True
+        rc, _, err = self.main("--yes")
+        self.assertEqual(rc, 1)
+        self.assertIn("already exists", err)
+        self.assertNotIn("gh repo create", self.verbs())
+
+    def test_template_flag_missing_blocks_create(self):
+        self.is_template = "false"
+        rc, _, err = self.main("--yes")
+        self.assertEqual(rc, 1)
+        self.assertIn("not marked as a template", err)
+        self.assertNotIn("gh repo create", self.verbs())
+
+    def test_failed_checks_mean_no_commit(self):
+        with mock.patch.object(n, "run_checks", side_effect=n.Fail("clippy failed")):
+            rc, _, err = self.main("--yes")
+        self.assertEqual(rc, 1)
+        self.assertNotIn("git commit", self.verbs())
+
+    def test_invalid_name_runs_nothing(self):
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            rc = n.main(["Bad Name", "--yes", "--parent", str(self.parent)])
+        self.assertEqual((rc, self.cmds), (1, []))
+
+
+@unittest.skipUnless(os.environ.get("STARTER_E2E"), "set STARTER_E2E=1 to run cargo on a renamed copy")
+class EndToEnd(unittest.TestCase):
+    def test_renamed_copy_passes_fmt_clippy_tests(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            rc = n.main(["e2e-demo", "--local-from", str(n.ROOT), "--parent", tmp])
+            self.assertEqual(rc, 0)
+
+
+if __name__ == "__main__":
+    unittest.main()

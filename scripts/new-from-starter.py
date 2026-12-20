@@ -1,0 +1,350 @@
+#!/usr/bin/env python3
+"""Create a new program repository from this template and rename the starter crates.
+
+    python scripts/new-from-starter.py my-tool --dry-run          # show the plan, change nothing
+    python scripts/new-from-starter.py my-tool                    # ask, then create dummJo/my-tool (public)
+    python scripts/new-from-starter.py my-tool --local-from .     # offline trial on a copy, no GitHub
+
+Real run, in order:
+  1. preflight (gh, git, cargo, gh login, template flag, target repo must not exist yet)
+  2. `gh repo create <owner>/<name> --template <owner>/rust-starter --public`   (asks you to type the repo name)
+  3. `gh repo clone` into <parent>/<name>
+  4. rename starter-core / starter-cli / the `starter` binary, use-paths, tests, README, Cargo.lock; drop the
+     template-only files (this script, its tests, docs/NEW-PROGRAM.md)
+  5. `cargo fmt --all`, then fmt --check, clippy -D warnings and tests (same as CI)
+  6. commit locally when step 5 passed. Nothing is pushed.
+
+Public repos must not contain prices/rates, client personal data or credentials: read docs/NEW-PROGRAM.md.
+Standard library only; needs gh, git and cargo on PATH (--local-from needs only cargo).
+"""
+
+import argparse
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+DEFAULT_OWNER = "dummJo"
+TEMPLATE_NAME = "rust-starter"
+
+NAME_RE = re.compile(r"^[a-z][a-z0-9]*(-[a-z0-9]+)*$")
+MAX_NAME = 40  # `<name>-core` must stay a sane crate name
+RESERVED = {"test", "core", "std", "alloc", "proc-macro", "build", "deps", "examples", "self", "super", "crate"}
+
+SKIP_DIRS = {".git", "target", "__pycache__"}
+TEXT_SUFFIXES = {".toml", ".rs", ".md", ".lock", ".py", ".yml", ".yaml", ".json"}
+# Present in the template only; meaningless in a program repository.
+TEMPLATE_ONLY = ["scripts/new-from-starter.py", "scripts/test_new_from_starter.py", "docs/NEW-PROGRAM.md"]
+
+CLONE_ATTEMPTS = 6  # a repo created from a template is populated asynchronously
+
+
+class Fail(Exception):
+    """A step failed; the message is for the user."""
+
+
+def validate_name(name):
+    """Return the name or raise Fail. Lowercase kebab-case so it is valid for repo, crate and binary."""
+    if not NAME_RE.match(name):
+        raise Fail(f"invalid name {name!r}: use lowercase letters, digits and single hyphens, starting with a letter")
+    if len(name) > MAX_NAME:
+        raise Fail(f"name is longer than {MAX_NAME} characters")
+    if name in RESERVED or name == "starter" or name == TEMPLATE_NAME:
+        raise Fail(f"name {name!r} is reserved or is the template's own name; choose another")
+    return name
+
+
+def derive(name):
+    return {
+        "name": name,
+        "core": f"{name}-core",
+        "cli": f"{name}-cli",
+        "core_ident": name.replace("-", "_") + "_core",
+    }
+
+
+def replacements(name, owner, template):
+    """Ordered (regex, replacement) pairs applied to every text file. Order matters: slug first."""
+    d = derive(name)
+    return [
+        (re.escape(template), f"{owner}/{name}"),
+        (r"rust-starter-upstream-check", f"{name}-upstream-check"),
+        (r"starter-core", d["core"]),
+        (r"starter-cli", d["cli"]),
+        (r"starter_core", d["core_ident"]),
+        (r"CARGO_BIN_EXE_starter\b", f"CARGO_BIN_EXE_{name}"),
+        (r'(?m)^name = "starter"$', f'name = "{name}"'),
+        (r"\bstarter\(\)", "cli()"),
+        (r"Starter command line\.", f"Command line of {name}."),
+        (r"the starter workspace\. Rename and replace\.", f"{name}."),
+    ]
+
+
+def readme(name, template):
+    return f"""# {name}
+
+TODO: one sentence on what {name} does.
+
+## Layout
+
+```
+crates/{name}-core   library with the logic (unit tests)
+crates/{name}-cli    thin binary `{name}` (integration test against the built binary)
+scripts/check_upstream.py   are the tracked developer tools still current and still the same project?
+upstream.json        versions the tools were last reviewed against
+```
+
+## Local checks (same as CI)
+
+```sh
+cargo fmt --all --check
+cargo clippy --workspace --all-targets --all-features -- -D warnings
+cargo test --workspace
+cargo deny check        # cargo install cargo-deny --locked
+python scripts/check_upstream.py
+```
+
+## Notes
+
+- `rust-version` in `Cargo.toml` is the oldest compiler CI checks; raise it only when you need to.
+- `panic = "abort"` and `strip` in the release profile make smaller binaries but remove backtraces; change them
+  if you need to debug release builds.
+- This repository is public. Do not commit prices or rates, personal data of clients, or credentials.
+- See `docs/TOOLS.md` before using rust-anything or REA.
+
+Created from the `{template}` template.
+"""
+
+
+def text_files(root):
+    for p in sorted(root.rglob("*")):
+        if p.is_file() and p.suffix in TEXT_SUFFIXES and not (set(p.relative_to(root).parts) & SKIP_DIRS):
+            yield p
+
+
+def rename_tree(root, name, owner, template):
+    """Rename the starter identifiers under `root`. Returns {relative path: number of edits}."""
+    for rel in TEMPLATE_ONLY:
+        (root / rel).unlink(missing_ok=True)
+    rules = [(re.compile(rx), rep) for rx, rep in replacements(name, owner, template)]
+    edits = {}
+    for p in text_files(root):
+        try:
+            old = p.read_text(encoding="utf-8")
+        except UnicodeDecodeError:
+            continue
+        new, n = old, 0
+        for rx, rep in rules:
+            new, k = rx.subn(rep, new)
+            n += k
+        if n:
+            p.write_bytes(new.encode("utf-8"))  # bytes: keep LF on Windows (.gitattributes wants LF)
+            edits[p.relative_to(root).as_posix()] = n
+    d = derive(name)
+    for old_dir, new_dir in (("starter-core", d["core"]), ("starter-cli", d["cli"])):
+        src = root / "crates" / old_dir
+        if not src.is_dir():
+            raise Fail(f"template layout changed: crates/{old_dir} not found")
+        src.rename(root / "crates" / new_dir)
+    (root / "README.md").write_bytes(readme(name, template).encode("utf-8"))
+    edits["README.md"] = edits.get("README.md", 0) + 1
+    left = leftovers(root)
+    if left:
+        raise Fail("template names left after rename:\n  " + "\n  ".join(left))
+    return edits
+
+
+def leftovers(root):
+    """Lines that still mention `starter` (any case) in text files, as 'path:line: text'.
+
+    README.md is skipped: it is generated and credits the template on purpose.
+    """
+    out = []
+    for p in text_files(root):
+        if p.relative_to(root).as_posix() == "README.md":
+            continue
+        try:
+            lines = p.read_text(encoding="utf-8").splitlines()
+        except UnicodeDecodeError:
+            continue
+        out += [
+            f"{p.relative_to(root).as_posix()}:{i}: {line.strip()[:100]}"
+            for i, line in enumerate(lines, 1)
+            if re.search("starter", line, re.I)
+        ]
+    return out
+
+
+def sh(cmd, cwd=None, capture=False):
+    """Run a command, echoing it. Returns the CompletedProcess; never raises on a non-zero exit."""
+    print("$ " + " ".join(str(c) for c in cmd), flush=True)
+    return subprocess.run(cmd, cwd=cwd, text=True, capture_output=capture)
+
+
+def need(tool):
+    if not shutil.which(tool):
+        raise Fail(f"`{tool}` not found on PATH")
+
+
+def preflight(owner, name, template, dest):
+    """Read-only checks. Raises Fail with the first blocker."""
+    for tool in ("gh", "git", "cargo"):
+        need(tool)
+    if sh(["gh", "auth", "status"], capture=True).returncode != 0:
+        raise Fail("gh is not logged in: run `gh auth login`")
+    r = sh(["gh", "repo", "view", template, "--json", "isTemplate", "--jq", ".isTemplate"], capture=True)
+    if r.returncode != 0:
+        raise Fail(f"cannot read template {template}: {r.stderr.strip()}")
+    if r.stdout.strip() != "true":
+        raise Fail(f"{template} is not marked as a template repository (repo Settings > Template repository)")
+    r = sh(["gh", "repo", "view", f"{owner}/{name}", "--json", "name"], capture=True)
+    if r.returncode == 0:
+        raise Fail(f"{owner}/{name} already exists")
+    if "Could not resolve to a Repository" not in r.stderr:
+        raise Fail(f"cannot tell whether {owner}/{name} exists: {r.stderr.strip()}")
+    if dest.exists():
+        raise Fail(f"{dest} already exists")
+
+
+def confirm(owner, name, visibility, assume_yes):
+    target = f"{owner}/{name}"
+    if assume_yes:
+        return
+    if not sys.stdin.isatty():
+        raise Fail("not interactive: pass --yes to confirm creating the repository, or use --dry-run")
+    answer = input(f"This creates the {visibility.upper()} GitHub repository {target}. Type {target} to continue: ")
+    if answer.strip() != target:
+        raise Fail("confirmation did not match; nothing was created")
+
+
+def clone_with_retry(target, dest, sleep=time.sleep):
+    for attempt in range(1, CLONE_ATTEMPTS + 1):
+        if sh(["gh", "repo", "clone", target, str(dest)], capture=True).returncode == 0:
+            return
+        if attempt < CLONE_ATTEMPTS:
+            print(f"clone not ready yet (attempt {attempt}/{CLONE_ATTEMPTS}), waiting", flush=True)
+            sleep(5)
+    raise Fail(f"could not clone {target}; the repository exists, clone it by hand and rerun the rename")
+
+
+def run_checks(dest):
+    """fmt (apply, then verify), clippy and tests. Raises Fail on the first failure."""
+    need("cargo")
+    steps = [
+        ["cargo", "fmt", "--all"],  # a longer name can change line wrapping; formatting is not logic
+        ["cargo", "fmt", "--all", "--check"],
+        ["cargo", "clippy", "--workspace", "--all-targets", "--all-features", "--", "-D", "warnings"],
+        ["cargo", "test", "--workspace"],
+    ]
+    for cmd in steps:
+        if sh(cmd, cwd=dest).returncode != 0:
+            raise Fail(f"`{' '.join(cmd)}` failed")
+
+
+def copy_template(src, dest):
+    if not (src / "Cargo.toml").is_file() or not (src / "crates" / "starter-core").is_dir():
+        raise Fail(f"{src} does not look like the rust-starter template")
+    shutil.copytree(src, dest, ignore=shutil.ignore_patterns(*SKIP_DIRS))
+
+
+def print_plan(owner, name, template, visibility, dest, edits):
+    d = derive(name)
+    print(f"\nPlan for {owner}/{name} ({visibility}) in {dest}")
+    print(f"  gh repo create {owner}/{name} --template {template} --{visibility}")
+    print(f"  gh repo clone {owner}/{name} {dest}")
+    print(f"  rename: starter-core -> {d['core']}, starter-cli -> {d['cli']}, binary starter -> {d['name']},")
+    print(f"          starter_core -> {d['core_ident']}, {template} -> {owner}/{name}")
+    print("  remove: " + ", ".join(TEMPLATE_ONLY))
+    print("  cargo fmt --all; cargo fmt --all --check; cargo clippy ... -D warnings; cargo test --workspace")
+    print("  git commit (local only, nothing is pushed)")
+    if edits is not None:
+        print("\nRename preview on a temporary copy of this checkout (file: edits):")
+        for f, n in sorted(edits.items()):
+            print(f"  {f}: {n}")
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description="New program repository from the rust-starter template.")
+    ap.add_argument("name", help="repository / program name: lowercase kebab-case, e.g. my-tool")
+    ap.add_argument("--owner", default=DEFAULT_OWNER)
+    ap.add_argument("--template", help=f"template repo (default <owner>/{TEMPLATE_NAME})")
+    ap.add_argument("--private", action="store_true", help="create a private repo (default: public)")
+    ap.add_argument("--parent", type=Path, help="directory that will contain the new checkout (default: next to this one)")
+    ap.add_argument("--dry-run", action="store_true", help="print the plan and run read-only checks only")
+    ap.add_argument("--yes", action="store_true", help="skip the typed confirmation")
+    ap.add_argument("--local-from", type=Path, metavar="DIR", help="copy this template checkout instead of using GitHub")
+    ap.add_argument("--skip-checks", action="store_true", help="rename only; no cargo run, no commit")
+    a = ap.parse_args(argv)
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
+    try:
+        return run(a)
+    except Fail as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 1
+
+
+def run(a):
+    name = validate_name(a.name)
+    template = a.template or f"{a.owner}/{TEMPLATE_NAME}"
+    visibility = "private" if a.private else "public"
+    parent = (a.parent or ROOT.parent).resolve()
+    dest = parent / name
+
+    if a.local_from:
+        if a.dry_run:
+            raise Fail("--dry-run is for the GitHub flow; --local-from already touches only a copy")
+        if dest.exists():
+            raise Fail(f"{dest} already exists")
+        print(f"Local trial: copying {a.local_from.resolve()} to {dest} (no GitHub, no git)")
+        copy_template(a.local_from.resolve(), dest)
+        edits = rename_tree(dest, name, a.owner, template)
+        print(f"renamed: {sum(edits.values())} edits in {len(edits)} files")
+        if not a.skip_checks:
+            run_checks(dest)
+        print(f"\nOK: {dest} renamed to {name}" + ("" if a.skip_checks else " and passes fmt, clippy and tests"))
+        return 0
+
+    with tempfile.TemporaryDirectory() as tmp:
+        preview = Path(tmp) / name
+        copy_template(ROOT, preview)
+        edits = rename_tree(preview, name, a.owner, template)
+        print_plan(a.owner, name, template, visibility, dest, edits)
+
+    if a.dry_run:
+        try:
+            preflight(a.owner, name, template, dest)
+            print("\npreflight: OK")
+        except Fail as e:
+            print(f"\npreflight would fail: {e}")
+        print("\n--dry-run: nothing was created.")
+        return 0
+
+    preflight(a.owner, name, template, dest)
+    confirm(a.owner, name, visibility, a.yes)
+    r = sh(["gh", "repo", "create", f"{a.owner}/{name}", "--template", template, f"--{visibility}"])
+    if r.returncode != 0:
+        raise Fail("gh repo create failed; nothing to clean up locally")
+    clone_with_retry(f"{a.owner}/{name}", dest)
+    edits = rename_tree(dest, name, a.owner, template)
+    print(f"renamed: {sum(edits.values())} edits in {len(edits)} files")
+    if a.skip_checks:
+        print(f"\n--skip-checks: renamed, not verified, not committed. Review `git -C {dest} diff`.")
+        return 0
+    run_checks(dest)
+    if sh(["git", "add", "-A"], cwd=dest).returncode or sh(
+        ["git", "commit", "-m", f"Rename starter crates to {name}"], cwd=dest
+    ).returncode:
+        raise Fail(f"checks passed but the commit failed; review `git -C {dest} status`")
+    print(f"\nOK: {a.owner}/{name} created, renamed and verified, committed locally in {dest}.")
+    print(f"Review, then publish with: git -C {dest} push")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
