@@ -18,7 +18,7 @@ permission (see [License](#license)). Version 0.1.0, `publish = false`, nothing 
 
 ## Try it
 
-You need a Rust toolchain (`rust-toolchain.toml` selects `stable`; the minimum is 1.97) and Python 3 for the scripts.
+You need a Rust toolchain (`rust-toolchain.toml` selects `stable`; the minimum is 1.97) and Python 3.11+ for the scripts.
 From a checkout of this repository:
 
 ```sh
@@ -53,6 +53,7 @@ Both outputs come from a fresh clone of the repository, run on 2026-12-20 with r
 | Upstream check | Compares the pinned versions of two tracked developer tools with their registries and flags a moved, archived, forked or relicensed upstream. Runs weekly. | `scripts/check_upstream.py`, `upstream.json`, `.github/workflows/upstream-watch.yml` |
 | New program generator | Creates a repository from this template, renames the crates and the binary, runs the checks, commits locally. | `scripts/new-from-starter.py` |
 | License guard | Fails if `LICENSE` or the manifests drift to another license. | `scripts/license_policy.py` |
+| Program-language guard | Fails if `crates/` holds another language's sources, a build script that calls a compiler, a `-sys` or other native-binding dependency, `extern "C"` or an edition other than 2024. A heuristic, not proof. Exceptions go in an allowlist that needs written approval. | `scripts/rust_only_guard.py`, `rust-guard-allow.toml`, [docs/LANGUAGE-POLICY.md](docs/LANGUAGE-POLICY.md) |
 | Release settings | Symbols stripped, no debug info, thin LTO, abort on panic. What they do and do not achieve is in [Protection and its limits](#protection-and-its-limits). | `Cargo.toml`, `docs/DISTRIBUTION.md` |
 
 ## How it is put together
@@ -67,9 +68,11 @@ flowchart LR
     gen["new-from-starter.py"]
     watch["check_upstream.py"]
     pol["license_policy.py"]
+    guard["rust_only_guard.py"]
   end
   pins["upstream.json"] --> watch
   lic["LICENSE"] --> pol
+  rust --> guard
   gen --> prog["new program repository"]
   ci[".github/workflows/ci.yml"] --> rust
   ci --> py
@@ -77,8 +80,9 @@ flowchart LR
 ```
 
 In words: `starter-cli` depends on `starter-core`, and the shared version, lints and release profile live in the root
-`Cargo.toml`. Three Python scripts sit beside the crates: the generator, the upstream check and the license guard (it
-reads `LICENSE` and the manifests).
+`Cargo.toml`. Four Python scripts sit beside the crates: the generator, the upstream check, the license guard (it
+reads `LICENSE` and the manifests) and the program-language guard (it reads the crates and the manifests, and does not
+change them).
 CI builds and tests the crates and runs the scripts; a second workflow runs the upstream check every week.
 
 ```text
@@ -87,11 +91,13 @@ crates/starter-cli           binary starter
 scripts/new-from-starter.py  new program repository from this template
 scripts/check_upstream.py    are the tracked developer tools still current?
 scripts/license_policy.py    fails if the license drifts
+scripts/rust_only_guard.py   fails if crates/ is not Rust
+rust-guard-allow.toml        exceptions to that guard (empty)
 assets/ferrule.svg           the mark above
 docs/                        guides, listed at the end
 ```
 
-## Quality gates
+## Local checks (quality gates)
 
 Each CI job has a local command. Run them before you commit.
 
@@ -100,7 +106,7 @@ Each CI job has a local command. Run them before you commit.
 | `check` | Formatting, clippy with warnings as errors | `cargo fmt --all --check` and `cargo clippy --workspace --all-targets --all-features --locked -- -D warnings` |
 | `test` | Tests on Ubuntu, Windows and macOS | `cargo test --workspace --locked` |
 | `msrv` | The workspace builds with the `rust-version` in `Cargo.toml` | `cargo +1.97 check --workspace --all-targets --all-features --locked` |
-| `scripts` | License guard and the Python tests | `python scripts/license_policy.py` and `python -m unittest discover -s scripts -p "test_*.py"` |
+| `scripts` | License guard, program-language guard and the Python tests | `python scripts/license_policy.py`, `python scripts/rust_only_guard.py` and `python -m unittest discover -s scripts -p "test_*.py"` |
 | `deny` | Advisories, licenses, sources | `cargo deny check` (`cargo install cargo-deny --locked`) |
 
 A local run on 2026-12-20, from the fresh clone above:
@@ -145,7 +151,8 @@ overrides it. The script refuses to touch a folder or repository that already ex
 public unless you pass `--private`. Public means visible, not open source, so keep prices, client data and credentials
 out of them.
 
-You can try the rename without GitHub. This copies the checkout, renames it and stops before the checks:
+You can try the rename without GitHub. This copies the checkout, renames it, runs the license and language guards,
+and skips the Cargo checks:
 
 ```sh
 python scripts/new-from-starter.py my-tool --local-from . --parent <parent> --skip-checks
@@ -160,9 +167,20 @@ it also runs fmt, clippy and the tests on the copy. Details and limits: [docs/NE
 
 ## Languages and tooling
 
-Programs made from Ferrule are Rust programs. The scripts in `scripts/` are Python 3, standard library only: the
-generator, the upstream check, the license guard and their tests. CI runs them, so Python 3 is needed to use the
-generator and to run the full local checks, not to build a program.
+Programs made from Ferrule are Rust programs: the code in `crates/` must be Rust, edition 2024. That is enforced by
+`scripts/rust_only_guard.py`, which fails on other-language sources, build scripts that call compilers, `-sys` and
+similar dependencies, and `extern "C"` under `crates/`. It is a heuristic: a pass means none of the listed patterns was
+found, not that the program is proven to be pure. Exceptions need written approval and go into `rust-guard-allow.toml`,
+which is empty.
+
+The scripts in `scripts/` are Python 3, standard library only: the generator, the upstream check, the two guards and
+their tests. They are tooling, not part of the program, and nothing from them is shipped. CI runs them, so Python 3.11
+or newer is needed to use the generator and to run the full local checks, not to build a program.
+
+This repository is therefore not written in a single language, and nothing here claims that it is. How many lines the
+Python tooling has (measured), a possible move to a Rust `xtask` crate (not done, with estimates and risks) and the
+guard's limits are in [docs/LANGUAGE-POLICY.md](docs/LANGUAGE-POLICY.md). Rattle, a different language, was looked at
+and is not used: [docs/TOOLS.md](docs/TOOLS.md).
 
 ## Protection and its limits
 
@@ -209,6 +227,8 @@ DummVinci Proprietary License (Written Permission Required), see `LICENSE`. Copy
 - [docs/NEW-PROGRAM.md](docs/NEW-PROGRAM.md): the generator, what it renames, its limits.
 - [docs/DISTRIBUTION.md](docs/DISTRIBUTION.md): what to ship, release settings, what they do not protect.
 - [docs/KNOWN-ISSUES.md](docs/KNOWN-ISSUES.md): what is not fixed or not verified, and why.
-- [docs/TOOLS.md](docs/TOOLS.md): the two tracked developer tools; read it before using them.
+- [docs/TOOLS.md](docs/TOOLS.md): the two tracked developer tools, and Rattle (not used); read it before using them.
+- [docs/LANGUAGE-POLICY.md](docs/LANGUAGE-POLICY.md): the program is Rust, what the guard checks and misses, exceptions,
+  the measured size of the Python tooling, the `xtask` option.
 - [docs/BRANDING.md](docs/BRANDING.md): name, tagline, About text, topics and naming rules.
 - [AGENTS.md](AGENTS.md): rules for coding agents working in this workspace.

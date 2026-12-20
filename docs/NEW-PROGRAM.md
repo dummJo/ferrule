@@ -70,6 +70,10 @@ license policy is broken: `LICENSE` missing, MIT text (`MIT License`, `Permissio
 key clause, `license = "MIT"` (or any SPDX `license =`) in a `Cargo.toml`, or `license-file` missing. The same check
 runs in the new repo's tests (`scripts/test_license_policy.py`), so CI catches a later drift too.
 
+The generator also checks the renamed tree with `scripts/rust_only_guard.py` before Cargo checks or local commit.
+`--skip-checks` skips Cargo and the commit, not the license or language guard. The new program keeps the guard, its
+tests, the default-empty `rust-guard-allow.toml` and the [language policy](LANGUAGE-POLICY.md).
+
 ## License of the new program
 
 Same as this template, by default. A **public** repository is visible to everyone but is not open source: every use

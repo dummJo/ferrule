@@ -232,5 +232,17 @@ class Main(unittest.TestCase):
         self.assertEqual(cm.exception.code, cu.EXIT_USAGE)
 
 
+class PinFile(unittest.TestCase):
+    """upstream.json may only hold what check_upstream.py can evaluate without a false finding."""
+
+    def test_every_pin_is_a_registry_package_with_a_version(self):
+        pins = json.loads((cu.ROOT / "upstream.json").read_text(encoding="utf-8"))["tools"]
+        self.assertTrue(pins)
+        for name, t in pins.items():
+            self.assertIn(t.get("kind"), ("crates", "npm"), f"{name}: kind {t.get('kind')!r} is not supported by check_upstream.py")
+            self.assertTrue(t["npm" if t["kind"] == "npm" else "crate"], f"{name}: no registry package name")
+            self.assertTrue(cu.vkey(t["pinned"]), f"{name}: pinned must be a version")
+
+
 if __name__ == "__main__":
     unittest.main()

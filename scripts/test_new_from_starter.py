@@ -198,6 +198,62 @@ class LicenseRegression(unittest.TestCase):
         self.assertIn('license = "MIT"', msg)
 
 
+class RustOnlyRegression(unittest.TestCase):
+    """The generator runs scripts/rust_only_guard.py after the rename and stops when it fails."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.parent = Path(self.tmp.name)
+        self.dest = self.parent / "my-tool"
+        n.copy_template(n.ROOT, self.dest)
+
+    def crate(self):
+        return sorted((self.dest / "crates").iterdir())[0]
+
+    def test_guard_and_its_files_are_kept_in_the_program_and_pass(self):
+        n.rename_tree(self.dest, "my-tool", n.DEFAULT_OWNER, n.TEMPLATE_REPO)
+        for rel in ("scripts/rust_only_guard.py", "scripts/test_rust_only_guard.py", "rust-guard-allow.toml", "docs/LANGUAGE-POLICY.md"):
+            self.assertTrue((self.dest / rel).is_file(), rel)
+        self.assertEqual(n.rust_only_guard.problems(self.dest), [])
+        readme = (self.dest / "README.md").read_text(encoding="utf-8")
+        self.assertIn("python scripts/rust_only_guard.py", readme)
+        self.assertIn("docs/LANGUAGE-POLICY.md", readme)
+        policy = (self.dest / "docs/LANGUAGE-POLICY.md").read_text(encoding="utf-8")
+        self.assertNotIn("template-only", policy)
+
+    def test_foreign_source_stops_the_rename(self):
+        (self.crate() / "src" / "native.c").write_text("int f(void){return 1;}\n", encoding="utf-8")
+        with self.assertRaises(n.Fail) as ctx:
+            n.rename_tree(self.dest, "my-tool", n.DEFAULT_OWNER, n.TEMPLATE_REPO)
+        self.assertIn("rust-only guard failed", str(ctx.exception))
+        self.assertIn("native.c", str(ctx.exception))
+
+    def test_cc_dependency_stops_the_rename(self):
+        manifest = self.crate() / "Cargo.toml"
+        manifest.write_text(manifest.read_text(encoding="utf-8") + '\n[build-dependencies]\ncc = "1"\n', encoding="utf-8")
+        with self.assertRaises(n.Fail) as ctx:
+            n.rename_tree(self.dest, "my-tool", n.DEFAULT_OWNER, n.TEMPLATE_REPO)
+        self.assertIn("depends on `cc`", str(ctx.exception))
+
+    def test_guard_is_called_with_the_renamed_tree(self):
+        with mock.patch.object(n.rust_only_guard, "problems", return_value=[]) as guard:
+            n.rename_tree(self.dest, "my-tool", n.DEFAULT_OWNER, n.TEMPLATE_REPO)
+        guard.assert_called_once_with(self.dest)
+        self.assertTrue((self.dest / "crates/my-tool-core").is_dir())  # the rename had happened when the guard ran
+
+    def test_local_trial_fails_and_skips_the_cargo_checks(self):
+        src = self.parent / "src"
+        n.copy_template(n.ROOT, src)
+        (sorted((src / "crates").iterdir())[0] / "src" / "native.c").write_text("int f;\n", encoding="utf-8")
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err), mock.patch.object(n, "run_checks") as checks:
+            rc = n.main(["other-tool", "--local-from", str(src), "--parent", str(self.parent)])
+        self.assertEqual(rc, 1)
+        self.assertIn("rust-only guard failed", err.getvalue())
+        checks.assert_not_called()
+
+
 class Flow(unittest.TestCase):
     """The GitHub flow with a fake `sh`: checks ordering and that nothing is created without consent."""
 
@@ -208,6 +264,7 @@ class Flow(unittest.TestCase):
         self.cmds = []
         self.is_template = "true"
         self.target_exists = False
+        self.after_clone = None  # called with the fresh clone, to plant something in it
         for target, kw in (
             ("sh", {"side_effect": self.fake_sh}),
             ("need", {}),
@@ -226,6 +283,8 @@ class Flow(unittest.TestCase):
             return done() if self.target_exists else done(1, err="GraphQL: Could not resolve to a Repository")
         if cmd[:3] == ["gh", "repo", "clone"]:
             n.copy_template(n.ROOT, Path(cmd[4]))
+            if self.after_clone:
+                self.after_clone(Path(cmd[4]))
         return done()
 
     def main(self, *args, tty=False):
@@ -302,6 +361,32 @@ class Flow(unittest.TestCase):
             rc, _, err = self.main("--yes")
         self.assertEqual(rc, 1)
         self.assertNotIn("git commit", self.verbs())
+
+    def test_failed_rust_only_guard_means_no_checks_and_no_commit(self):
+        def plant(dest):
+            (sorted((dest / "crates").iterdir())[0] / "src" / "native.c").write_text("int f;\n", encoding="utf-8")
+
+        self.after_clone = plant
+        with mock.patch.object(n, "run_checks") as checks:
+            rc, _, err = self.main("--yes")
+        self.assertEqual(rc, 1)
+        self.assertIn("rust-only guard failed", err)
+        self.assertIn("native.c", err)
+        checks.assert_not_called()
+        self.assertNotIn("git add -A", self.verbs())
+        self.assertNotIn("git commit -m", self.verbs())
+        self.assertNotIn("push", [c[1] for c in self.cmds if c[0] == "git"])
+
+    def test_passing_guard_runs_before_checks_and_commit(self):
+        order = []
+        real = n.rust_only_guard.problems
+        with mock.patch.object(n.rust_only_guard, "problems", side_effect=lambda r: order.append("guard") or real(r)), mock.patch.object(
+            n, "run_checks", side_effect=lambda d: order.append("checks")
+        ):
+            rc, _, err = self.main("--yes")
+        self.assertEqual(rc, 0, err)
+        self.assertEqual(order[-2:], ["guard", "checks"])
+        self.assertLess(self.verbs().index("gh repo clone"), self.verbs().index("git commit -m"))
 
     def test_default_template_repo_is_used_and_shown_in_the_plan(self):
         rc, out, _ = self.main("--dry-run")

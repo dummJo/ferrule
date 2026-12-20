@@ -11,7 +11,8 @@ Real run, in order:
      the template slug is TEMPLATE_REPO below, override with --template-repo OWNER/REPO)
   3. `gh repo clone` into <parent>/<name>
   4. rename starter-core / starter-cli / the `starter` binary, use-paths, tests, README, Cargo.lock; drop the
-     template-only files (this script, its tests, docs/NEW-PROGRAM.md)
+     template-only files (this script, its tests, docs/NEW-PROGRAM.md); then run scripts/rust_only_guard.py on the
+     result (the program in crates/ must be Rust; a failure stops here, before any check or commit)
   5. `cargo fmt --all`, then fmt --check, clippy -D warnings and tests (same as CI)
   6. commit locally when step 5 passed. Nothing is pushed.
 
@@ -65,6 +66,10 @@ TEMPLATE_SECTION = re.compile(r"<!-- template-only:start -->.*?<!-- template-onl
 _SPEC = importlib.util.spec_from_file_location("license_policy", Path(__file__).with_name("license_policy.py"))
 license_policy = importlib.util.module_from_spec(_SPEC)
 _SPEC.loader.exec_module(license_policy)
+
+_SPEC = importlib.util.spec_from_file_location("rust_only_guard", Path(__file__).with_name("rust_only_guard.py"))
+rust_only_guard = importlib.util.module_from_spec(_SPEC)
+_SPEC.loader.exec_module(rust_only_guard)
 
 
 class Fail(Exception):
@@ -134,8 +139,18 @@ cargo fmt --all --check
 cargo clippy --workspace --all-targets --all-features -- -D warnings
 cargo test --workspace
 cargo deny check        # cargo install cargo-deny --locked
+python scripts/license_policy.py
+python scripts/rust_only_guard.py
+python -m unittest discover -s scripts -p "test_*.py"
 python scripts/check_upstream.py
 ```
+
+## Language
+
+The program in `crates/` is Rust. `scripts/*.py` is Python tooling for checks and upstream tracking; it is not part of
+the program. `scripts/rust_only_guard.py` fails on other-language sources, build scripts that call compilers, `-sys`
+dependencies and `extern "C"` in `crates/` (a heuristic, not proof). An exception needs written approval from the
+copyright holder and goes into `rust-guard-allow.toml`. See `docs/LANGUAGE-POLICY.md`.
 
 ## Notes
 
@@ -143,7 +158,8 @@ python scripts/check_upstream.py
 - `panic = "abort"` and `strip` in the release profile make smaller binaries but remove backtraces; change them
   if you need to debug release builds.
 - Do not commit prices or rates, personal data of clients, or credentials, even if the repository is private.
-- See `docs/TOOLS.md` before using rust-anything or REA, and `docs/DISTRIBUTION.md` before publishing a release.
+- See `docs/TOOLS.md` before using rust-anything or REA, `docs/DISTRIBUTION.md` before publishing a release, and
+  `docs/LANGUAGE-POLICY.md` before adding anything that is not Rust.
 
 ## License
 
@@ -195,6 +211,7 @@ def rename_tree(root, name, owner, template):
     if left:
         raise Fail("template names left after rename:\n  " + "\n  ".join(left))
     check_license(root)
+    check_rust_only(root)
     return edits
 
 
@@ -203,6 +220,13 @@ def check_license(root):
     bad = license_policy.problems(root)
     if bad:
         raise Fail("license policy violated after rename:\n  " + "\n  ".join(bad))
+
+
+def check_rust_only(root):
+    """Fail unless the program under `root` passes scripts/rust_only_guard.py (a heuristic, see its docstring)."""
+    bad = rust_only_guard.problems(root)
+    if bad:
+        raise Fail("rust-only guard failed after rename (the program in crates/ must be Rust):\n  " + "\n  ".join(bad))
 
 
 def leftovers(root):
@@ -307,6 +331,7 @@ def print_plan(owner, name, template, visibility, dest, edits):
     print(f"          starter_core -> {d['core_ident']}, {template} -> {owner}/{name}")
     print("  remove: " + ", ".join(TEMPLATE_ONLY) + "; cut <!-- template-only --> sections from docs")
     print("  keep: proprietary LICENSE + license-file in Cargo (rename fails on MIT text or license = \"MIT\")")
+    print("  rust_only_guard.py on the renamed tree (non-Rust sources, build scripts calling compilers, *-sys, extern \"C\")")
     print("  cargo fmt --all; cargo fmt --all --check; cargo clippy ... -D warnings; cargo test --workspace")
     print("  git commit (local only, nothing is pushed)")
     if edits is not None:

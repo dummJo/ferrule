@@ -69,6 +69,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
       - run: python3 scripts/license_policy.py
+      - run: python3 scripts/rust_only_guard.py
       - run: python3 -m unittest discover -s scripts -p "test_*.py"
 
   deny:
