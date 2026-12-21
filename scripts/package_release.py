@@ -106,7 +106,7 @@ def machine_counts(data, paths):
 
 
 def account_reference(text, username):
-    # Account names can also be ordinary words in prose. Check identity and path contexts.
+    # Account names can also be ordinary words in prose or compiler metadata. Check identity and path contexts.
     user = re.escape(username)
     return re.search(
         rf"""(?im)(?:^|[\\/@=:'"~`]|[^\w](?:user(?:name)?|login|account|owner|by)\s+)[ \t]*{user}(?!\w)"""
@@ -131,7 +131,7 @@ def scan_file(name, source, data, binary, paths, scan):
     if any(re.search(rule, view) for view in views for rule in scan["patterns"]):
         raise ValueError(f"{name}: blocked content pattern")
     for key in scan["machine"]:
-        if key == "username" and not binary and not account_reference(text, paths[key]):
+        if key == "username" and not any(account_reference(view, paths[key]) for view in views):
             continue
         if counts[key]:
             raise ValueError(f"{name}: local {key} found")

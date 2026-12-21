@@ -143,6 +143,17 @@ class CandidateGuards(unittest.TestCase):
                 self.binary.write_bytes(b"\0\xff" + str(Path.home()).encode(encoding) + b"\0")
                 self.refused("local home")
 
+    def test_binary_compiler_comment_is_not_flagged_as_username(self):
+        self.binary.write_bytes(b"\0GCC: (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0\0")
+        with mock.patch.object(getpass, "getuser", return_value="ubuntu"):
+            self.assertEqual(self.invoke(), (0, ""))
+
+    def test_binary_username_in_path_is_refused(self):
+        for encoding in ("utf-8", "utf-16le"):
+            with self.subTest(encoding=encoding), mock.patch.object(getpass, "getuser", return_value="ubuntu"):
+                self.binary.write_bytes(b"\0\xff" + r"C:\Users\ubuntu\src".encode(encoding) + b"\0")
+                self.refused("local username")
+
     def test_flags_preserve_spaces_and_existing_options(self):
         paths = release.machine_paths(self.root)
         paths["workspace"] = str(self.root / "with spaces")
