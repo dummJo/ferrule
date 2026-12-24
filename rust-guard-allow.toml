@@ -1,7 +1,7 @@
-# Exceptions to scripts/rust_only_guard.py. Empty on purpose: the program in crates/ is Rust.
+# Exceptions to `cargo xtask guard`. Empty on purpose: the program and its tooling are Rust.
 #
 # Every [[allow]] entry needs the written approval of dummJo before it is merged (see docs/LANGUAGE-POLICY.md).
-# The script cannot check that; the review of this file is the control. An entry that matches nothing is an error.
+# The guard cannot check that; the review of this file is the control. An entry that matches nothing is an error.
 #
 # Example (not active):
 #

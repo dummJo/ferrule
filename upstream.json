@@ -1,5 +1,5 @@
 {
-  "_note": "Versions this template was last reviewed against. Bump with: python scripts/check_upstream.py --bump <name> after reading the upstream changelog.",
+  "_note": "Versions this template was last reviewed against. Bump with: cargo xtask upstream --bump <name> after reading the upstream changelog.",
   "tools": {
     "rust-anything": {
       "repo": "erkamyaman/rust-anything",

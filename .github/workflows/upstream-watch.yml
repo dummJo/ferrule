@@ -1,8 +1,8 @@
 name: Upstream watch
 
 # Weekly check that rust-anything and REA (morluto/rea) are still current and still the same project.
-# Exit codes of scripts/check_upstream.py --strict: 0 all OK, 1 real finding (CHECK), 2 lookup failed (UNKNOWN),
-# 3 script crashed. Only 1 opens or updates the issue; a rate limit or network error must not look like a finding.
+# Exit codes of `cargo xtask upstream --strict`: 0 all OK, 1 real finding (CHECK), 2 lookup failed (UNKNOWN),
+# 3 internal error; Cargo itself exits with 101 when the tool does not build. Only 1 opens or updates the issue; a rate limit or network error must not look like a finding.
 on:
   schedule:
     - cron: "0 1 * * 1"
@@ -19,16 +19,18 @@ concurrency:
 jobs:
   watch:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7.0.1
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2.9.3
       - name: Check upstream
         id: check
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           set +e
-          python3 scripts/check_upstream.py --strict --no-local > upstream-report.txt
+          cargo xtask upstream --strict --no-local > upstream-report.txt
           code=$?
           set -e
           cat upstream-report.txt
@@ -40,11 +42,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           title="Upstream tools need review"
-          body="$(printf 'Weekly check found differences (updated %s):\n\n```\n%s\n```\nRead the upstream changelog, then `python scripts/check_upstream.py --bump <name>`.' "$(date -u +%F)" "$(cat upstream-report.txt)")"
+          body="$(printf 'Weekly check found differences (updated %s):\n\n```\n%s\n```\nRead the upstream changelog, then `cargo xtask upstream --bump <name>`.' "$(date -u +%F)" "$(cat upstream-report.txt)")"
           n="$(gh issue list --state open --json number,title --jq "[.[] | select(.title == \"$title\")][0].number // empty")"
           if [ -n "$n" ]; then gh issue edit "$n" --body "$body"; else gh issue create --title "$title" --body "$body"; fi
       - name: Fail without an issue when the check could not run
         if: steps.check.outputs.code != '0' && steps.check.outputs.code != '1'
         run: |
-          echo "::error::Upstream check could not decide (exit ${{ steps.check.outputs.code }}: 2 = lookup failed, 3 = script error). No issue was opened; see the report above."
+          echo "::error::Upstream check could not decide (exit ${{ steps.check.outputs.code }}: 2 = lookup failed, 3 or 101 = tool error). No issue was opened; see the report above."
           exit 1

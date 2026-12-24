@@ -14,7 +14,7 @@ patterns = [
     "*.pdb", "*.dSYM", "*.debug", "*.dwp", "*.rlib", "*.rmeta", "*.d", "*.map",
     "*.rs", "*.py", ".env*", "*.pem", "*.key", "*.pfx", "*.p12", "id_rsa*",
     "*secret*", "*credential*",
-    "fixtures/private*", ".git", "target", "scripts", ".github", "dist-out",
+    "fixtures/private*", ".git", "target", "scripts", "xtask", ".github", "dist-out",
 ]
 
 [scan]

@@ -1,6 +1,8 @@
 [workspace]
 resolver = "3"
-members = ["crates/*"]
+members = ["crates/*", "xtask"]
+# The program. Plain `cargo build` and `cargo run` leave the tooling in xtask/ alone.
+default-members = ["crates/*"]
 
 [workspace.package]
 version = "0.1.0"

@@ -59,7 +59,7 @@ author signature and cannot be authenticated this way.
 
 ## Layer 2: package integrity (`SHA256SUMS`)
 
-`python scripts/package_release.py` writes three files: the ZIP, `contents.json` (path, size and SHA-256 of every ZIP
+`cargo xtask package` writes three files: the ZIP, `contents.json` (path, size and SHA-256 of every ZIP
 member) and `SHA256SUMS` (digests of the ZIP and of `contents.json`). Check a downloaded package against `SHA256SUMS`
 in the same directory:
 
@@ -71,18 +71,8 @@ sha256sum -c SHA256SUMS                  # Git Bash, Linux, macOS (shasum -a 256
 Get-FileHash -Algorithm SHA256 *.zip, contents.json   # compare each Hash with SHA256SUMS, ignoring case
 ```
 
-```sh
-python - <<'EOF'
-import hashlib, pathlib
-for line in pathlib.Path("SHA256SUMS").read_text().splitlines():
-    digest, name = line.split("  ", 1)
-    print(name, hashlib.sha256(pathlib.Path(name).read_bytes()).hexdigest() == digest)
-EOF
-```
-
-Test result on 2026-12-20, using a package produced by `scripts/package_release.py` from this checkout (seven members):
-`sha256sum -c` printed `OK` for the ZIP and `contents.json` and exited 0; PowerShell and the Python snippet gave the same
-digests; appending one byte to `contents.json` made `sha256sum -c` print `FAILED` and exit 1.
+Test result on 2026-12-24, using a package produced by `cargo xtask package` from this checkout (seven members):
+`sha256sum -c` printed `OK` for the ZIP and `contents.json` and exited 0; PowerShell gave the same digests; appending one byte to `contents.json` made `sha256sum -c` print `FAILED` and exit 1.
 
 What this proves: the files you hold match the list you hold. What it does not prove: who wrote the list. Anyone who can
 replace the package can replace `SHA256SUMS` next to it. A checksum is also not evidence that a binary was built from
@@ -122,7 +112,7 @@ and publish, so they are the author's to run.
    `gh auth refresh -s admin:ssh_signing_key`, then `gh ssh-key add ~/.ssh/dummJo-signing.pub --type signing`.
 4. Publish the key fingerprint (`ssh-keygen -lf ~/.ssh/dummJo-signing.pub`) on at least one channel other than this
    repository, for example the GitHub profile README, and add it to this page.
-5. Build the package from a clean checkout of the intended commit (`python scripts/package_release.py`), then sign the
+5. Build the package from a clean checkout of the intended commit (`cargo xtask package`), then sign the
    manifest: `ssh-keygen -Y sign -f ~/.ssh/dummJo-signing -n file SHA256SUMS`.
 6. Create the signed tag: `git tag -s v0.1.0 -m "Ferrule 0.1.0"`, check it with `git verify-tag v0.1.0` and push only that tag.
 7. Create the release and attach the ZIP, `contents.json`, `SHA256SUMS` and `SHA256SUMS.sig`; make sure the

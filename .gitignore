@@ -7,4 +7,3 @@
 !.env.example
 .idea/
 .vscode/
-__pycache__/

@@ -46,16 +46,16 @@ treats its sources like any other non-Rust source in `crates/` (it fails). A tri
 separate directory outside this repository, on an x86-64 Linux machine, with no confidential code, and starts with
 reading its threat model.
 
-It is not in `upstream.json` on purpose. `scripts/check_upstream.py` evaluates packages on crates.io or npm; a source
+It is not in `upstream.json` on purpose. `cargo xtask upstream` evaluates packages on crates.io or npm; a source
 only project with no release has no such lookup, so a pin would end `UNKNOWN` on every run (`--strict` exit 2, the
-weekly workflow failing without an issue). Teaching the script a third kind of upstream for a tool this repository does
+weekly workflow failing without an issue). Teaching the check a third kind of upstream for a tool this repository does
 not use, and that says it is unmaintained, would add code and a weekly signal nobody can act on.
 
 ## Staying current
 
-`python scripts/check_upstream.py` compares the pinned versions in `upstream.json` with crates.io, npm and the GitHub
+`cargo xtask upstream` compares the pinned versions in `upstream.json` with crates.io, npm and the GitHub
 API, flags a renamed/archived/forked/relicensed upstream, and checks the locally installed rust-anything. Each tool is
-`OK`, `CHECK` (real finding) or `UNKNOWN` (lookup failed, for example a GitHub rate limit; the script then falls back
+`OK`, `CHECK` (real finding) or `UNKNOWN` (lookup failed, for example a GitHub rate limit; the check then falls back
 to the registry's repository URL and license and does not call it a finding). With `--strict` the exit code is
 0 / 1 / 2. `.github/workflows/upstream-watch.yml` runs the check weekly (`--strict --no-local`), opens or updates one
 issue only for `CHECK`, and fails the run without an issue for `UNKNOWN`.

@@ -62,15 +62,24 @@ jobs:
       - uses: Swatinem/rust-cache@v2.9.3
       - run: cargo check --workspace --all-targets --all-features --locked
 
-  scripts:
-    name: python scripts
+  tooling:
+    name: license and language guards
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7.0.1
-      - run: python3 scripts/license_policy.py
-      - run: python3 scripts/rust_only_guard.py
-      - run: python3 -m unittest discover -s scripts -p "test_*.py"
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2.9.3
+      - run: cargo xtask license
+      - run: cargo xtask guard
+      # template-only:start
+      - name: Generate a program and run its own checks
+        run: |
+          cargo fetch --locked
+          cargo test -p xtask --test generate --locked -- --ignored
+      # template-only:end
 
   deny:
     name: cargo-deny
