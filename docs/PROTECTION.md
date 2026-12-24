@@ -12,7 +12,8 @@ remove it from a repository.
 
 ## Binary package
 
-Run `cargo xtask package`. It needs nothing but the Rust toolchain and works locally. It does not upload files, create tags or publish a release.
+Run `cargo xtask package`. It needs nothing but the Rust toolchain and works locally. It does not upload files, create
+tags or publish a release.
 
 1. `cargo metadata --format-version 1 --no-deps --locked` identifies the package, version and binary targets.
    The tool expects one package with binaries in `crates/`. It checks the native executables reported by the locked release
@@ -53,10 +54,11 @@ to `/workspace`, `/cargo` and `/toolchain`. The tool computes the prefixes at ru
 precedence over Cargo configuration flags. Remapping does not cover every path a linker or build script can add.
 
 <!-- template-only:start -->
-## Local measurement, 2026-12-20
+## Local measurement, 2026-12-24
 
-Windows 11, `x86_64-pc-windows-msvc`, rustc 1.99.1 (`58cf8f9c3`), Cargo 1.99.1 (`5f94df478`).
-The release profile was unchanged. From the workspace, with no preset Rust flags:
+Windows 11, `x86_64-pc-windows-msvc`, rustc 1.99.1 (`58cf8f9c3`), Cargo 1.99.1 (`5f94df478`). The release profile was
+unchanged. A measurement on 2026-12-20 with the earlier Python packager gave the same numbers. From the workspace,
+with no preset Rust flags:
 
 ```sh
 cargo build --release --locked

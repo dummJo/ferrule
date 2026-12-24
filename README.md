@@ -37,7 +37,6 @@ In text: confirm that your written permission covers the work, open an authorize
 and the local checks. CI runs on pushes to `main`, on pull requests and weekly. Read the [license](#license) first: a
 public repository is not permission to use the code.
 
-
 You need a Rust toolchain (`rust-toolchain.toml` selects `stable`; the minimum is 1.97). Nothing else is needed to build.
 From a checkout of this repository:
 
@@ -59,7 +58,7 @@ cargo run -q -p starter-cli --locked -- " "
 Error: name must not be empty
 ```
 
-Both outputs come from a fresh clone of the repository, run on 2026-12-20 with rustc 1.99.1 on Windows 11.
+Both outputs come from a fresh clone of the repository, run on 2026-12-24 with rustc 1.99.1 on Windows 11.
 
 ## What is in it
 
@@ -144,7 +143,8 @@ Each CI job has a local command. Run them before you commit.
 | `tooling` | License guard, program-language guard, and a generated program that passes its own checks | `cargo xtask license`, `cargo xtask guard` and `cargo test -p xtask --test generate --locked -- --ignored` |
 | `deny` | Advisories, licenses, sources | `cargo deny check` (`cargo install cargo-deny --locked`) |
 
-A local run on 2026-12-20, from the fresh clone above:
+A local run on 2026-12-24, from the fresh clone above. `cargo test` passed 137 tests; the first two groups are the
+program, the others belong to `xtask`:
 
 ```text
 $ cargo test --workspace --locked
@@ -152,12 +152,14 @@ $ cargo test --workspace --locked
 test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
      Running unittests src\lib.rs
 test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+...
 
 $ cargo xtask license
 license policy: OK
 
 $ cargo xtask upstream --no-local
-[OK] rust-anything: pinned 6.3.0, latest 6.3.0
+[CHECK] rust-anything: pinned 6.3.0, latest 6.4.0
+      - newer upstream 6.4.0 (reviewed 6.3.0)
 [OK] rea: pinned 7.2.0, latest 7.2.0
 ```
 

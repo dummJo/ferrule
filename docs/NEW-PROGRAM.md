@@ -1,7 +1,8 @@
 # New program from Ferrule
 
-`cargo xtask new` starts a new Git repository from committed Ferrule files, renames the crates and binary,
-runs the checks, and commits locally. Git and Cargo with the installed Rust toolchain, rustfmt and Clippy are needed for a full run. Configure a Git author identity for the local commit.
+`cargo xtask new` starts a new Git repository from committed Ferrule files, renames the crates and binary, runs the
+checks, and commits locally. Git and Cargo with the installed Rust toolchain, rustfmt and Clippy are needed for a full
+run. Configure a Git author identity for the local commit.
 
 ## Copy a checkout (the default)
 
@@ -49,16 +50,16 @@ one outside it. `--skip-checks` runs the rename and the guards, but skips Cargo 
 | crate descriptions, CLI help line, `Cargo.lock` package names | `<name>` |
 | `README.md` | regenerated for the new program (TODO line for you to fill in) |
 
-Removed from the new repo because they belong to Ferrule: `xtask/src/generate.rs`,
-`xtask/tests/generate.rs`, `docs/NEW-PROGRAM.md`, and Ferrule's branding (`assets/ferrule.svg`,
-`xtask/tests/brand.rs`, `xtask/tests/readme.rs`, `xtask/tests/authorship.rs`, `docs/BRANDING.md`,
-`docs/AUTHENTICITY.md`, `docs/site/index.html`) and the eight README illustrations `assets/art/*.svg`, listed by name in
-`TEMPLATE_ONLY`. Text between `template-only` markers is cut from the files that stay. Files you add under `assets/` yourself are not touched; folders left empty are removed. A program does
-not inherit the Ferrule name or logo; see `docs/BRANDING.md` for the naming rules. Kept: CI, `deny.toml`,
-the rest of `xtask/` with its tests, `upstream.json`, `docs/TOOLS.md`, `docs/KNOWN-ISSUES.md`, `docs/DISTRIBUTION.md` (without its Ferrule-specific
-section), and `LICENSE`: the DummVinci Proprietary License (Written
-Permission Required). The copyright holder line may be adjusted; do not remove the written-permission terms or switch
-to MIT or another license without a decision by dummJo.
+Removed from the new repo because they belong to Ferrule: `xtask/src/generate.rs`, `xtask/tests/generate.rs`,
+`docs/NEW-PROGRAM.md`, and Ferrule's branding (`assets/ferrule.svg`, `xtask/tests/brand.rs`, `xtask/tests/readme.rs`,
+`xtask/tests/authorship.rs`, `docs/BRANDING.md`, `docs/AUTHENTICITY.md`, `docs/site/index.html`) and the eight README
+illustrations `assets/art/*.svg`, listed by name in `TEMPLATE_ONLY`. Text between `template-only` markers is cut from
+the files that stay. Files you add under `assets/` yourself are not touched; folders left empty are removed. A program
+does not inherit the Ferrule name or logo; see `docs/BRANDING.md` for the naming rules. Kept: CI, `deny.toml`, the
+rest of `xtask/` with its tests, `upstream.json`, `docs/TOOLS.md`, `docs/KNOWN-ISSUES.md`, `docs/DISTRIBUTION.md`
+(without its Ferrule-specific section), and `LICENSE`: the DummVinci Proprietary License (Written Permission
+Required). The copyright holder line may be adjusted; do not remove the written-permission terms or switch to MIT or
+another license without a decision by dummJo.
 
 After renaming, the generator fails if the word `starter` still appears anywhere except the generated README, and if the
 license policy is broken: `LICENSE` missing, MIT text (`MIT License`, `Permission is hereby granted`) in it, a missing
