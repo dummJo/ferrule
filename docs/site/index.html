@@ -356,23 +356,23 @@
           <dd><code>cargo-deny</code> checks advisories and yanked crates, and limits dependency licenses and sources.</dd>
         </div>
         <div>
-          <dt><code>scripts/new-from-starter.py</code></dt>
+          <dt><code>cargo xtask new</code></dt>
           <dd>The generator starts a new program’s local Git repository from the committed files of a Ferrule checkout, renames the workspace and runs the checks.</dd>
         </div>
         <div>
-          <dt><code>scripts/rust_only_guard.py</code></dt>
-          <dd>The language guard fails if <code>crates/</code> holds sources in another language, a build script that calls a compiler, a <code>-sys</code> or similar native-binding dependency, <code>extern "C"</code> or an edition other than 2024. It is a heuristic, not proof.</dd>
+          <dt><code>cargo xtask guard</code></dt>
+          <dd>The language guard fails if <code>crates/</code> or <code>xtask/</code> holds sources in another language, a build script that calls a compiler, a <code>-sys</code> or similar native-binding dependency, <code>extern "C"</code> or an edition other than 2024. It is a heuristic, not proof.</dd>
         </div>
         <div>
-          <dt><code>scripts/license_policy.py</code></dt>
+          <dt><code>cargo xtask license</code></dt>
           <dd>The license guard checks the required clauses in <code>LICENSE</code> and the license settings in the Cargo manifests.</dd>
         </div>
         <div>
-          <dt><code>scripts/check_upstream.py</code></dt>
+          <dt><code>cargo xtask upstream</code></dt>
           <dd>The upstream check compares the tool versions in <code>upstream.json</code> with their registries and checks for changes to the repositories or licenses.</dd>
         </div>
         <div>
-          <dt><code>scripts/package_release.py</code></dt>
+          <dt><code>cargo xtask package</code></dt>
           <dd>The packager builds a locked release with path remapping, scans an allowlist of files and writes a local ZIP with checksums. It uploads nothing.</dd>
         </div>
       </dl>
@@ -380,12 +380,12 @@
 
     <section>
       <h2 id="start">Start a new program</h2>
-      <p>Programs made from Ferrule must be Rust programs. Only the tools and tests in <code>scripts/</code> use Python 3, with the standard library alone. You need Python 3.11 or later for the generator and the full local checks, not to build a program. The generator also needs Git, Cargo with rustfmt and Clippy, and a configured Git author identity for the local commit.</p>
+      <p>Programs made from Ferrule must be Rust programs. The tools and their tests are Rust too, in the separate crate <code>xtask/</code>, which is never shipped. The generator needs Git, Cargo with rustfmt and Clippy, and a configured Git author identity for the local commit.</p>
 
       <h3>Copy a local checkout (the default)</h3>
       <p>With written permission, run these commands from the root of a Ferrule checkout. The name is lowercase kebab-case, starts with a letter and has at most 40 characters.</p>
-      <pre role="group" tabindex="0" aria-label="Preview, then create, a new program from the local checkout"><code>python scripts/new-from-starter.py my-tool --local-only --source-dir . --dry-run
-python scripts/new-from-starter.py my-tool --local-only --source-dir .</code></pre>
+      <pre role="group" tabindex="0" aria-label="Preview, then create, a new program from the local checkout"><code>cargo xtask new my-tool --local-only --source-dir . --dry-run
+cargo xtask new my-tool --local-only --source-dir .</code></pre>
       <p>The dry run prints the plan. It clones nothing, creates no folder and runs no Cargo command.</p>
       <p><code>--source-dir</code> clones the committed <code>HEAD</code> of that checkout. Staged and unstaged edits, untracked files and <code>target/</code> output are not copied, and the source is not changed. <code>--local-only</code> keeps the run off GitHub: Cargo runs with <code>--offline</code>, so cache the dependencies first, and <code>gh</code> is not needed.</p>
       <p>A run does the following, in order:</p>
@@ -400,7 +400,7 @@ python scripts/new-from-starter.py my-tool --local-only --source-dir .</code></p
 
       <h3>Clone the public repository instead</h3>
       <p>Without a local source, the same command clones <code>dummJo/ferrule</code> over HTTPS and still creates only a local repository.</p>
-      <pre role="group" tabindex="0" aria-label="Create a new program from the public repository"><code>python scripts/new-from-starter.py my-tool</code></pre>
+      <pre role="group" tabindex="0" aria-label="Create a new program from the public repository"><code>cargo xtask new my-tool</code></pre>
 
       <h3>GitHub repository creation is opt-in</h3>
       <p>The generator never pushes. <code>--create-remote</code> asks it to create an empty GitHub repository after the local commit and set it as <code>origin</code>. It needs a signed-in <code>gh</code> and a typed confirmation of <code>owner/name</code>.</p>
@@ -433,11 +433,11 @@ python scripts/new-from-starter.py my-tool --local-only --source-dir .</code></p
             <td><code>cargo +1.97 check --workspace --all-targets --all-features --locked</code></td>
           </tr>
           <tr>
-            <th scope="row"><code>scripts</code></th>
+            <th scope="row"><code>tooling</code></th>
             <td>
-              <code>python scripts/license_policy.py</code>
-              <code>python scripts/rust_only_guard.py</code>
-              <code>python -m unittest discover -s scripts -p "test_*.py"</code>
+              <code>cargo xtask license</code>
+              <code>cargo xtask guard</code>
+              <code>cargo test -p xtask --test generate --locked -- --ignored</code>
             </td>
           </tr>
           <tr>
@@ -446,7 +446,7 @@ python scripts/new-from-starter.py my-tool --local-only --source-dir .</code></p
           </tr>
         </tbody>
       </table>
-      <p>The workflow adds <code>--all-features</code> to the test command and calls Python as <code>python3</code>. The local <code>deny</code> check needs <code>cargo-deny</code>, installed with <code>cargo install cargo-deny --locked</code>.</p>
+      <p>The workflow adds <code>--all-features</code> to the test command. The local <code>deny</code> check needs <code>cargo-deny</code>, installed with <code>cargo install cargo-deny --locked</code>.</p>
       <p>A separate workflow, <code>.github/workflows/upstream-watch.yml</code>, schedules the upstream check weekly. A failed lookup alone gives <code>UNKNOWN</code>, not a finding. See <code>docs/TOOLS.md</code>.</p>
     </section>
 
@@ -455,7 +455,7 @@ python scripts/new-from-starter.py my-tool --local-only --source-dir .</code></p
       <p>The release profile and the repository rules reduce what a build gives away by accident. They do not stop anyone from analyzing it. Published source and compiled Rust binaries can be studied with ordinary tools.</p>
       <ul>
         <li>In <code>Cargo.toml</code>, <code>strip = "symbols"</code> requests symbol stripping and <code>debug = false</code> disables Rust debug information. Readable names and a separate MSVC PDB file can remain. <code>lto = "thin"</code>, <code>codegen-units = 1</code> and <code>panic = "abort"</code> affect optimization and panics, not access. A panic message can still contain a path.</li>
-        <li><code>python scripts/package_release.py</code> remaps the workspace, Cargo home and sysroot paths, scans the allowlisted files and writes a local ZIP. In a local measurement on Windows 11 with rustc 1.99.1 (<code>x86_64-pc-windows-msvc</code>), the executable held 46 occurrences of the home directory path before remapping and none after. Ten symbol-like strings remained. The scan can miss secrets and can flag harmless data. The checksums show that a package matches its list, not who made it, and no signed release exists yet (<code>docs/AUTHENTICITY.md</code>).</li>
+        <li><code>cargo xtask package</code> remaps the workspace, Cargo home and sysroot paths, scans the allowlisted files and writes a local ZIP. In a local measurement on Windows 11 with rustc 1.99.1 (<code>x86_64-pc-windows-msvc</code>), the executable held 46 occurrences of the home directory path before remapping and none after. Ten symbol-like strings remained. The scan can miss secrets and can flag harmless data. The checksums show that a package matches its list, not who made it, and no signed release exists yet (<code>docs/AUTHENTICITY.md</code>).</li>
         <li>For <code>git archive</code>, <code>.gitattributes</code> marks <code>.github/</code>, <code>AGENTS.md</code>, <code>CLAUDE.md</code> and <code>upstream.json</code> as <code>export-ignore</code>. That does not limit <code>git clone</code>, GitHub’s web view, the API or forks. Whether GitHub’s source ZIP and tarball downloads follow it is not verified.</li>
       </ul>
       <p>What limits use is the license, control over who can see the repository and who receives binaries, and keeping secrets out of anything you ship. The measurement method and the release checklist are in <code>docs/DISTRIBUTION.md</code> and <code>docs/PROTECTION.md</code>.</p>
@@ -472,12 +472,12 @@ python scripts/new-from-starter.py my-tool --local-only --source-dir .</code></p
 
     <section>
       <h2 id="status">Status and limits</h2>
-      <p><a href="https://github.com/dummJo/ferrule/actions/runs/50626433050">CI run 50626433050</a> passed all seven jobs on commit <code>647034b</code>, a run created on <time datetime="2026-12-20">2026-12-20</time>. That run covers this commit only. Later commits, including the one that added the language guard to the <code>scripts</code> job, are not covered by it, and this page does not claim that the current head passes.</p>
+      <p><a href="https://github.com/dummJo/ferrule/actions/runs/50626433050">CI run 50626433050</a> passed all seven jobs on commit <code>647034b</code>, a run created on <time datetime="2026-12-20">2026-12-20</time>. That run covers this commit only. Later commits, including the ones that added the language guard and moved the tooling from Python to Rust, are not covered by it, and this page does not claim that the current head passes.</p>
       <ul>
         <li>Local tests simulate the GitHub calls of the generator with a fake <code>gh</code>. Repository creation has not been tested against GitHub.</li>
         <li>Actions follow tags or branches rather than fixed commits. The floating <code>stable</code> Rust toolchain can also introduce new warnings that fail the checks without a source change.</li>
         <li><code>SECURITY.md</code> records that GitHub private vulnerability reporting and secret scanning were not enabled when the owner checked on <time datetime="2026-12-20">2026-12-20</time>. Reports go to the contact on the owner’s profile.</li>
-        <li>The language guard is a heuristic. The Python tooling is part of this repository, so Ferrule itself is not written in one language. <code>docs/LANGUAGE-POLICY.md</code> has the measurements.</li>
+        <li>The language guard is a heuristic. The workflow files contain some shell, and the upstream check starts <code>curl</code>. <code>docs/LANGUAGE-POLICY.md</code> has the details.</li>
       </ul>
     </section>
   </main>

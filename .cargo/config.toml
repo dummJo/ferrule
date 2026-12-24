@@ -1,0 +1,3 @@
+# `cargo xtask <command>` runs the repository tooling in xtask/. See `cargo xtask --help`.
+[alias]
+xtask = "run --quiet --locked --package xtask --"

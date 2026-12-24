@@ -14,7 +14,7 @@ Provenance
     "Copyright (c) 2026 dummJo / DummVinci. All rights reserved. See LICENSE and NOTICE."
   - The authors field of [workspace.package] in Cargo.toml is "dummJo"; the crates
     inherit it.
-  - The generator (scripts/new-from-starter.py) copies this file and those header
+  - The generator (xtask/src/generate.rs) copies this file and those header
     lines into the programs it creates, so the origin stays visible. It does not
     change them.
   - Commits up to f7b2c2c were published under the MIT license; 0843b72 introduced

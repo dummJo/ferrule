@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 592" width="1280" height="592" role="img" aria-labelledby="architecture-title architecture-desc" font-family="system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, &quot;Helvetica Neue&quot;, Arial, sans-serif" fill="#3B2618">
   <title id="architecture-title">Ferrule by DummVinci: workspace architecture</title>
-  <desc id="architecture-desc">The root Cargo.toml sets shared workspace configuration. The starter CLI depends on the core library. CI runs Cargo checks, Python tests and the license policy; the weekly upstream workflow checks pinned tools.</desc>
+  <desc id="architecture-desc">The root Cargo.toml sets shared workspace configuration. The starter CLI depends on the core library. CI runs Cargo checks, tests and the license and language guards; the weekly upstream workflow checks pinned tools.</desc>
   <!-- codex -->
   <defs>
     <marker id="action" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
@@ -55,19 +55,19 @@
     <text x="64" y="371" font-size="18" fill="#5C4230">Tests and MSRV build</text>
     <text x="64" y="400" font-size="18" fill="#5C4230">cargo-deny</text>
     <text x="64" y="436" font-size="18" fill="#5C4230">License policy</text>
-    <text x="64" y="465" font-size="18" fill="#5C4230">Python tests</text>
+    <text x="64" y="465" font-size="18" fill="#5C4230">Language guard</text>
     <path d="M64 492H344" stroke="#8A6A4A" stroke-width="1.5" />
     <text x="64" y="532" font-size="20" font-weight="600" font-family="Consolas, Liberation Mono, monospace">upstream-watch.yml</text>
     <text x="64" y="557" font-size="17" fill="#5C4230">Weekly</text>
   </g>
   <g>
     <rect x="440" y="372" width="366" height="204" rx="10" fill="#EADBB8" stroke="#8A6A4A" stroke-width="1.5" />
-    <text x="464" y="405" font-size="20" font-weight="600" fill="#2A5E90" font-family="Consolas, Liberation Mono, monospace">scripts/</text>
-    <text x="782" y="404" font-size="17" text-anchor="end" fill="#5C4230">Python 3</text>
-    <text x="464" y="440" font-size="19" font-family="Consolas, Liberation Mono, monospace">license_policy.py</text>
-    <text x="464" y="470" font-size="19" font-family="Consolas, Liberation Mono, monospace">test_*.py</text>
+    <text x="464" y="405" font-size="20" font-weight="600" fill="#2A5E90" font-family="Consolas, Liberation Mono, monospace">xtask/</text>
+    <text x="782" y="404" font-size="17" text-anchor="end" fill="#5C4230">Rust</text>
+    <text x="464" y="440" font-size="19" font-family="Consolas, Liberation Mono, monospace">license, guard</text>
+    <text x="464" y="470" font-size="19" font-family="Consolas, Liberation Mono, monospace">package, new</text>
     <path d="M464 492H782" stroke="#8A6A4A" stroke-width="1.5" />
-    <text x="464" y="532" font-size="19" font-family="Consolas, Liberation Mono, monospace">check_upstream.py</text>
+    <text x="464" y="532" font-size="19" font-family="Consolas, Liberation Mono, monospace">upstream</text>
     <text x="464" y="557" font-size="17" fill="#5C4230">Compares tool versions</text>
   </g>
   <g>

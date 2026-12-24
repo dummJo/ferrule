@@ -65,7 +65,7 @@ white and 4.45:1 on `#0d1117`; strands 3.12:1 on white and 6.06:1 on `#0d1117`. 
 graphics (WCAG 1.4.11). The strands against the sleeve are only 1.36:1, so those two are told apart by shape and hue,
 not by lightness. Hue-only separation was not tested with a colour-blindness simulator.
 
-Constraints, enforced by `scripts/test_brand_assets.py`: no script, style, text, font, raster image, link or external
+Constraints, enforced by `xtask/tests/brand.rs`: no script, style, text, font, raster image, link or external
 reference; the only URL is the SVG namespace; `role="img"` with a title and a description.
 
 Owner of the asset: dummJo (DummVinci). The mark was drawn for this repository. `dummJo/dummvinci_logo` holds no logo

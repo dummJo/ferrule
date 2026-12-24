@@ -12,20 +12,20 @@ remove it from a repository.
 
 ## Binary package
 
-Run `python scripts/package_release.py` with Python 3.11 or later and the Rust toolchain. The script works
-locally. It does not upload files, create tags or publish a release.
+Run `cargo xtask package`. It needs nothing but the Rust toolchain and works locally. It does not upload files, create tags or publish a release.
 
 1. `cargo metadata --format-version 1 --no-deps --locked` identifies the package, version and binary targets.
-   The script expects one package with binaries. It checks the native executables reported by the locked release
+   The tool expects one package with binaries in `crates/`. It checks the native executables reported by the locked release
    build against those targets. It does not copy the release directory.
 2. `dist/release-manifest.toml` permits those executables and the listed documents. Denied names and directories
-   take precedence. The script checks each candidate before copying it to temporary staging. Links, unexpected
+   take precedence. The tool checks each candidate before copying it to temporary staging. Links, unexpected
    entries, missing files and byte changes after scanning stop packaging. Files elsewhere in the checkout and
    build side files are not candidates.
 3. The scanner reads each document as UTF-8 in full. It checks for private key headers, token prefixes, access
    key identifiers and password assignments. It checks local paths in documents and executable bytes, including
    UTF-16LE. It checks account references in text and counts the account name in binary bytes. Ordinary words
-   in prose are not necessarily account references. These patterns can miss secrets or flag harmless data.
+   in prose are not necessarily account references. In binaries, complete compiler and linker identification
+   strings (GCC, Clang, LLD) do not count, because they name the distribution, which can equal the account name. These patterns can miss secrets or flag harmless data.
 4. `dist-out/<package>-<version>-<target>.zip` contains the checked bytes in path order with fixed timestamps
    and file modes. `contents.json` lists each member's path, byte size and SHA-256. `SHA256SUMS` covers the ZIP
    and the JSON file. These checksums detect changes against a trusted copy, not who supplied it. Fixed ZIP
@@ -47,7 +47,7 @@ Thin LTO and one code generation unit affect optimization. `panic = "abort"` ter
 unwinding. These settings do not control access.
 
 The build maps the workspace, `CARGO_HOME` (default: `.cargo` under the home directory) and `rustc --print sysroot`
-to `/workspace`, `/cargo` and `/toolchain`. The script computes the prefixes at runtime and appends
+to `/workspace`, `/cargo` and `/toolchain`. The tool computes the prefixes at runtime and appends
 `--remap-path-prefix` options to `RUSTFLAGS`, including both slash styles on Windows. It uses
 `CARGO_ENCODED_RUSTFLAGS` for paths with spaces or an existing encoded flag list. Environment flags take
 precedence over Cargo configuration flags. Remapping does not cover every path a linker or build script can add.
@@ -60,8 +60,8 @@ The release profile was unchanged. From the workspace, with no preset Rust flags
 
 ```sh
 cargo build --release --locked
-python scripts/package_release.py --skip-build
-python scripts/package_release.py
+cargo xtask package --skip-build
+cargo xtask package
 ```
 
 The second command reports the baseline and exits 1 on the local home path. The third runs
@@ -120,8 +120,7 @@ forks. Whether GitHub's source ZIP and tarball downloads honor these rules is **
 - Confirm the intended revision, recipients, license scope and repository access. Review dependency licenses
   and required notices. This package does not collect third-party notices. Resolve any missing notices before
   distribution.
-- Use a clean checkout. Run formatting, Clippy, workspace tests, Python test discovery and the license policy
-  check. Review the manifest, documents and build environment for private data.
+- Use a clean checkout. Run formatting, Clippy, workspace tests and the license and language guards. Review the manifest, documents and build environment for private data.
 - Run the packager without `--skip-build`. Stop on a nonzero exit. Review the path counts and package inventory.
 - Verify both checksums, extract in a new directory and compare each file against `contents.json`. Check the
   extracted executable's help, version if supported, argument errors and normal operation.

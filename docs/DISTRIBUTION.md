@@ -34,8 +34,8 @@ Already set in `[profile.release]` of `Cargo.toml`:
 | `lto = "thin"`, `codegen-units = 1` | controls optimization, not access |
 | `panic = "abort"` | aborts instead of unwinding; panic messages may still contain paths |
 
-Run `python scripts/package_release.py` for a local, locked build with workspace, Cargo home and sysroot
-remapping. The script scans the allowlisted files before writing a ZIP and checksums to `dist-out/`.
+Run `cargo xtask package` for a local, locked build with workspace, Cargo home and sysroot
+remapping. It scans the allowlisted files before writing a ZIP and checksums to `dist-out/`.
 It counts byte occurrences of machine paths, not matching lines as `grep -c` would. Check the exit status:
 old packages can remain after a failed run. See [distribution controls and limits](PROTECTION.md) for the
 measurement method, source archive exclusions and release checklist. Report concerns [privately](../SECURITY.md).
