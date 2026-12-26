@@ -156,8 +156,7 @@ $ cargo xtask license
 license policy: OK
 
 $ cargo xtask upstream --no-local
-[CHECK] rust-anything: pinned 6.3.0, latest 6.4.0
-      - newer upstream 6.4.0 (reviewed 6.3.0)
+[OK] rust-anything: pinned 6.4.0, latest 6.4.0
 [OK] rea: pinned 7.2.0, latest 7.2.0
 ```
 

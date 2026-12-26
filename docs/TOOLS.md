@@ -7,6 +7,8 @@ All tools below are third party; this repository does not vendor their code. The
 
 CLI that records the behavior of an existing program, replays the same inputs against a Rust port, and reports the
 differences. Install: `cargo install rust-anything --locked`, then `rust-anything doctor`.
+Use 6.4.0 or later: it fixes ways an untrusted repository could delete folders outside the project or put code into
+the files it generates.
 
 Fit for this template: **low for a from-scratch program**, useful only if you later port something that already
 exists. Do not add it to the build; it is a development-time tool.
