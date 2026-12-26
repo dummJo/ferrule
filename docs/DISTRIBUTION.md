@@ -1,7 +1,6 @@
 # Distribution and reverse engineering
 
-This repository is under the DummVinci Proprietary License (Written Permission Required), see `LICENSE`. This page
-covers what to ship, what not to ship, and what the defensive build settings do and do not achieve.
+This repository is under the MIT License, see `LICENSE`. This page covers what to ship, what not to ship, and what the defensive build settings do and do not achieve.
 
 ## What protects the code, and what does not
 
@@ -12,12 +11,12 @@ Be clear about the limits first:
   impossible, and no build setting does.
 - The hardening below only **raises the cost** of analysis and avoids leaking things by accident (local paths, debug
   symbols, credentials). It is not protection.
-- Real protection comes from three things together:
-  1. **The license**: section 1 requires prior [written permission](PERMISSION.md) for use and copying, subject to
-     sections 5–8. Section 4 prohibits reverse engineering to the extent permitted by law.
-  2. **Access control**: who can see the repository and who receives binaries. A public repository is visible to
+- The MIT License lets anyone use, copy, change and sell the code. It asks them to keep the copyright line and the
+  license text. It does not keep anything private.
+- Real protection of private material comes from two things together:
+  1. **Access control**: who can see the repository and who receives binaries. A public repository is visible to
      everyone; that is a choice, not a default to forget about.
-  3. **Not shipping secrets to the client**: anything that must stay secret (keys, pricing logic, proprietary
+  2. **Not shipping secrets to the client**: anything that must stay secret (keys, pricing logic, proprietary
      algorithms) stays on a server or in a private component the user never receives.
 
 Do not add anti-debugging, anti-analysis, obfuscation, packers or similar code to this workspace. They break tooling,
@@ -51,8 +50,7 @@ measurement method, source archive exclusions and release checklist. Report conc
 
 - Build releases from a clean checkout with `--locked`.
 - If a program is distributed as a binary, publish the binary as a release artifact separate from the source when that
-  is the relevant model; giving someone a binary does not give them the source or any permission beyond what is
-  granted to them in writing.
+  is the relevant model. The package includes `LICENSE`; the MIT License requires it in copies.
 - Third-party dependencies keep their own licenses. When you ship a binary, include the notices those licenses require
   (most MIT/Apache-2.0 crates require keeping their copyright and license text). `cargo deny check licenses` lists
   which licenses are present.
@@ -61,10 +59,7 @@ measurement method, source archive exclusions and release checklist. Report conc
 ## Public repository access (Ferrule)
 
 Ferrule is public and its GitHub template flag is off. That removes the **Use this template** button, not public access
-or the ability to clone or fork. The button is a shortcut, not a license control.
-Visibility and the ability to clone or fork do not grant permission to use, modify or distribute the current software
-beyond `LICENSE` and applicable law. Section 6 preserves GitHub platform rights within their terms; section 7 preserves
-third-party terms. Section 8 leaves earlier versions published under MIT available under MIT for those versions.
+or the ability to clone or fork.
 
 The [new-program generator](NEW-PROGRAM.md) defaults to copying committed files into a fresh local Git history. Use
 `--local-only --source-dir .` from a Ferrule checkout to avoid GitHub entirely. Use `--method template --create-remote`

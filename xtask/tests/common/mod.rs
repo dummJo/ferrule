@@ -1,4 +1,4 @@
-// Copyright (c) 2026 dummJo / DummVinci. All rights reserved. See LICENSE and NOTICE.
+// Copyright (c) 2026 dummJo / DummVinci. MIT licensed, see LICENSE and NOTICE.
 //! Helpers shared by the test files.
 #![allow(dead_code, reason = "each test file uses its own part")]
 

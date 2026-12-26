@@ -1,4 +1,4 @@
-// Copyright (c) 2026 dummJo / DummVinci. All rights reserved. See LICENSE and NOTICE.
+// Copyright (c) 2026 dummJo / DummVinci. MIT licensed, see LICENSE and NOTICE.
 //! Check that the external tools this workspace relies on are still current and still the same project.
 //!
 //! Each tool ends in exactly one state:

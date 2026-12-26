@@ -1,25 +1,24 @@
 Ferrule by DummVinci
-Copyright (c) 2026 dummJo. All rights reserved.
+Copyright (c) 2026 dummJo
 
 Author and copyright holder: dummJo / DummVinci (https://github.com/dummJo)
 Source repository:           https://github.com/dummJo/ferrule
 
-This file records authorship and provenance. It grants no permission and does
-not change LICENSE. The terms are in LICENSE, the DummVinci Proprietary License
-(Written Permission Required); use, copying, modification and distribution need
-prior written permission from dummJo, as that file states.
+This file records authorship and provenance. It does not change LICENSE, which
+holds the terms: the MIT License. Copies and substantial portions must keep the
+line "Copyright (c) 2026 dummJo" and the permission notice, as LICENSE states.
 
 Provenance
   - Rust sources written for Ferrule start with the line
-    "Copyright (c) 2026 dummJo / DummVinci. All rights reserved. See LICENSE and NOTICE."
+    "Copyright (c) 2026 dummJo / DummVinci. MIT licensed, see LICENSE and NOTICE."
   - The authors field of [workspace.package] in Cargo.toml is "dummJo"; the crates
     inherit it.
   - The generator (xtask/src/generate.rs) copies this file and those header
     lines into the programs it creates, so the origin stays visible. It does not
     change them.
-  - Commits up to f7b2c2c were published under the MIT license; 0843b72 introduced
-    the current license. Those earlier versions and the copies already received
-    stay as LICENSE section 8 says.
+  - Commits up to f7b2c2c were published under the MIT License. Commits from
+    0843b72 until the change of 2026-12-26 carried a proprietary license. The
+    versions that contain the MIT LICENSE file again are under the MIT License.
 
 Third-party components (Cargo crates, GitHub Actions) keep their own licenses
 and are not covered by this notice.

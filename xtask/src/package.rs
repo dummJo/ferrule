@@ -1,4 +1,4 @@
-// Copyright (c) 2026 dummJo / DummVinci. All rights reserved. See LICENSE and NOTICE.
+// Copyright (c) 2026 dummJo / DummVinci. MIT licensed, see LICENSE and NOTICE.
 //! Build and check a native release package locally. Nothing is published.
 //!
 //! `dist/release-manifest.toml` lists what may ship and what is scanned for. See `docs/PROTECTION.md`.

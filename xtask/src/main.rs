@@ -1,4 +1,4 @@
-// Copyright (c) 2026 dummJo / DummVinci. All rights reserved. See LICENSE and NOTICE.
+// Copyright (c) 2026 dummJo / DummVinci. MIT licensed, see LICENSE and NOTICE.
 //! Command line of the repository tooling.
 
 use std::ffi::OsString;
@@ -21,7 +21,7 @@ struct Cli {
 
 #[derive(Debug, Subcommand)]
 enum Command {
-    /// Check that the workspace keeps the proprietary license.
+    /// Check that the workspace keeps the MIT License and the copyright line.
     License {
         /// Checkout to check (default: this one).
         #[arg(long)]

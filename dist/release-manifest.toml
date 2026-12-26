@@ -5,7 +5,6 @@ files = [
     "NOTICE",
     "README.md",
     "SECURITY.md",
-    "docs/PERMISSION.md",
     "docs/PROTECTION.md",
 ]
 

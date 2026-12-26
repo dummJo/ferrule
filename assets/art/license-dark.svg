@@ -1,17 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 409" width="1280" height="409" role="img" aria-labelledby="license-title license-desc" font-family="system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, &quot;Helvetica Neue&quot;, Arial, sans-serif" fill="#F2E6CA">
   <!-- codex -->
-  <title id="license-title">Ferrule by DummVinci: public visibility and license</title>
-  <desc id="license-desc">Public visibility is not an open-source license. Ask dummJo for written permission naming the recipient, scope and period. GitHub viewing and forking rights and mandatory legal rights remain as described in LICENSE.</desc>
+  <title id="license-title">Ferrule by DummVinci: MIT License</title>
+  <desc id="license-desc">Ferrule is under the MIT License. You may use, copy, modify, publish, distribute, sublicense and sell it. Copies must keep the line Copyright (c) 2026 dummJo and the license text. It comes without warranty. Dependencies keep their own licenses.</desc>
   <rect width="1280" height="409" rx="12" fill="#1D150F"/>
   <rect x="1" y="1" width="1278" height="407" rx="12" fill="none" stroke="#5C4230" stroke-width="2"/>
   <rect x="10" y="10" width="1260" height="389" rx="6" fill="none" stroke="#4A3829" stroke-width="1" stroke-dasharray="4 6"/>
   <path d="M40 387 H1240 M40 383 v8 M80 383 v8 M120 383 v8 M160 383 v8 M200 383 v8 M240 383 v8 M280 383 v8 M320 383 v8 M360 383 v8 M400 383 v8 M440 383 v8 M480 383 v8 M520 383 v8 M560 383 v8 M600 383 v8 M640 383 v8 M680 383 v8 M720 383 v8 M760 383 v8 M800 383 v8 M840 383 v8 M880 383 v8 M920 383 v8 M960 383 v8 M1000 383 v8 M1040 383 v8 M1080 383 v8 M1120 383 v8 M1160 383 v8 M1200 383 v8 M1240 383 v8" fill="none" stroke="#A58B66" stroke-width="1" stroke-linecap="round"/>
   <g transform="translate(1170 14) scale(0.5)"><g fill="none" stroke="#D97757" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 36 C26 36 32 55 52 55 H120"/><path d="M8 64 H120"/><path d="M8 92 C26 92 32 73 52 73 H120"/></g><rect x="44" y="36" width="58" height="56" rx="10" fill="#3F7FB8"/><rect x="36" y="44" width="14" height="40" rx="5" fill="#3F7FB8"/><path d="M76 44 V84" stroke="#8BB9E3" stroke-width="4" stroke-linecap="round"/></g>
   <path d="M40 66 C170 59 300 73 470 64" fill="none" stroke="#A58B66" stroke-width="1.2" stroke-linecap="round"/>
-  <text x="40" y="53" font-size="38" font-weight="600" font-style="italic" font-family="'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif">Public visibility and license</text>
+  <text x="40" y="53" font-size="38" font-weight="600" font-style="italic" font-family="'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif">MIT License</text>
   <text x="60" y="95" font-size="19" font-weight="600" fill="#CDB88F">Topic</text>
   <text x="406" y="95" font-size="19" font-weight="600" fill="#8BB9E3">What applies</text>
-  <text x="796" y="95" font-size="19" font-weight="600" fill="#E9916C">What to check</text>
+  <text x="796" y="95" font-size="19" font-weight="600" fill="#E9916C">What to remember</text>
   <g>
     <rect x="40" y="116" width="1200" height="74" rx="10" fill="#2A1F16" />
     <path d="M382 132V174M772 132V174" stroke="#6F5640" stroke-width="1.5" />
@@ -20,29 +20,29 @@
     <text x="98" y="171" font-size="17" fill="#8BB9E3" font-family="Consolas, Liberation Mono, monospace">dummJo/ferrule</text>
     <text x="406" y="147" font-size="18">Visible on GitHub.</text>
     <text x="406" y="171" font-size="18">Not a GitHub template.</text>
-    <text x="796" y="147" font-size="18">Public visibility does not grant</text>
-    <text x="796" y="171" font-size="18">permission to use the code.</text>
+    <text x="796" y="147" font-size="18">Clone it, fork it, or start</text>
+    <text x="796" y="171" font-size="18">a new program from it.</text>
   </g>
   <g>
     <rect x="40" y="199" width="1200" height="74" rx="10" fill="#2A1F16" />
     <path d="M382 215V257M772 215V257" stroke="#6F5640" stroke-width="1.5" />
     <text x="60" y="230" font-size="18" fill="#E9916C" font-family="Consolas, Liberation Mono, monospace">02</text>
-    <text x="98" y="230" font-size="18" font-weight="700">Written permission</text>
+    <text x="98" y="230" font-size="18" font-weight="700">What you may do</text>
     <text x="98" y="254" font-size="17" fill="#8BB9E3" font-family="Consolas, Liberation Mono, monospace">LICENSE</text>
-    <text x="406" y="230" font-size="18">Ask dummJo before use,</text>
-    <text x="406" y="254" font-size="18">copying or modification.</text>
-    <text x="796" y="230" font-size="18">Permission names the recipient,</text>
-    <text x="796" y="254" font-size="18">scope and period.</text>
+    <text x="406" y="230" font-size="18">Use, copy, modify, publish,</text>
+    <text x="406" y="254" font-size="18">distribute, sublicense, sell.</text>
+    <text x="796" y="230" font-size="18">Copies keep the copyright line</text>
+    <text x="796" y="254" font-size="18">and the license text.</text>
   </g>
   <g>
     <rect x="40" y="282" width="1200" height="74" rx="10" fill="#2A1F16" />
     <path d="M382 298V340M772 298V340" stroke="#6F5640" stroke-width="1.5" />
     <text x="60" y="313" font-size="18" fill="#E9916C" font-family="Consolas, Liberation Mono, monospace">03</text>
-    <text x="98" y="313" font-size="18" font-weight="700">Rights that remain</text>
-    <text x="98" y="337" font-size="17" font-weight="600" fill="#E9916C" font-family="Consolas, Liberation Mono, monospace">LICENSE, sections 5-8</text>
-    <text x="406" y="313" font-size="18">GitHub viewing and forking</text>
-    <text x="406" y="337" font-size="18">rights stay within GitHub terms.</text>
-    <text x="796" y="313" font-size="18">Mandatory legal rights and prior</text>
-    <text x="796" y="337" font-size="18">MIT versions are not taken away.</text>
+    <text x="98" y="313" font-size="18" font-weight="700">Copyright holder</text>
+    <text x="98" y="337" font-size="17" font-weight="600" fill="#E9916C" font-family="Consolas, Liberation Mono, monospace">(c) 2026 dummJo</text>
+    <text x="406" y="313" font-size="18">The software is provided</text>
+    <text x="406" y="337" font-size="18">as is, without warranty.</text>
+    <text x="796" y="313" font-size="18">Third-party dependencies</text>
+    <text x="796" y="337" font-size="18">keep their own licenses.</text>
   </g>
 </svg>

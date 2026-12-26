@@ -1,4 +1,4 @@
-// Copyright (c) 2026 dummJo / DummVinci. All rights reserved. See LICENSE and NOTICE.
+// Copyright (c) 2026 dummJo / DummVinci. MIT licensed, see LICENSE and NOTICE.
 //! The language guard: this checkout passes, and each rule fails on a throwaway copy.
 #![allow(clippy::unwrap_used, reason = "a panic is how a test fails")]
 

@@ -12,30 +12,28 @@
 A tidy Rust workspace for starting new programs.
 
 [![CI](https://github.com/dummJo/ferrule/actions/workflows/ci.yml/badge.svg)](https://github.com/dummJo/ferrule/actions/workflows/ci.yml)
-![License: proprietary, written permission required](https://img.shields.io/badge/license-proprietary-3F7FB8)
+![License: MIT](https://img.shields.io/badge/license-MIT-3F7FB8)
 ![Minimum Rust version 1.97](https://img.shields.io/badge/rust-1.97%2B-D97757)
 
 Ferrule is a starter, not a finished program. It gives a new Rust program a Cargo workspace with a core library and a
 thin command line front end, strict lints, CI on Linux, Windows and macOS, a dependency policy, and a command
-that creates the repository of the next program from it. It is made by DummVinci for DummVinci's own programs and for
-people DummVinci has given written permission.
+that creates the repository of the next program from it. It is made by DummVinci.
 
-The repository is public so it can be read. It is not open source: any use, copy or modification needs written
-permission (see [License](#license)). Version 0.1.0, `publish = false`, nothing is published to crates.io.
+It is open source under the MIT License (see [License](#license)). Version 0.1.0, `publish = false`, nothing is
+published to crates.io.
 
 ## Try it
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/art/flow-dark.svg">
   <img src="assets/art/flow-light.svg" width="1280" height="490"
-       alt="Workflow in five steps: check that your written permission covers the work, open an authorized checkout of dummJo/ferrule, run the example CLI, run the local checks, and let CI run on pushes to main, pull requests and weekly.">
+       alt="Workflow in five steps: clone or fork dummJo/ferrule, open the checkout, run the example CLI, run the local checks, and let CI run on pushes to main, pull requests and weekly.">
 </picture>
 
 [Light workflow SVG](assets/art/flow-light.svg?raw=true) · [Dark workflow SVG](assets/art/flow-dark.svg?raw=true)
 
-In text: confirm that your written permission covers the work, open an authorized checkout, run the example CLI
-and the local checks. CI runs on pushes to `main`, on pull requests and weekly. Read the [license](#license) first: a
-public repository is not permission to use the code.
+In text: clone or fork the repository, open the checkout, run the example CLI and the local checks. CI runs on pushes
+to `main`, on pull requests and weekly.
 
 You need a Rust toolchain (`rust-toolchain.toml` selects `stable`; the minimum is 1.97). Nothing else is needed to build.
 From a checkout of this repository:
@@ -218,48 +216,37 @@ analyzing it.
 | `strip = "symbols"`, `debug = false` | Requests stripping and disables Rust debug info. | Readable names and separate MSVC PDBs can remain. |
 | `lto = "thin"`, `codegen-units = 1`, `panic = "abort"` | Optimizes code and avoids panic unwinding. | Does not restrict access. |
 | `cargo xtask package` | Remaps build paths, scans allowlisted files and writes a local ZIP with checksums. | Cannot detect every secret or prevent analysis. |
-| `LICENSE` | Section 1 requires written permission subject to sections 5–8. Section 4 prohibits reverse engineering where law permits. | Legal terms are not technical barriers. |
+| `LICENSE` | MIT: copies must keep the copyright line and the license text. | Does not restrict use, copying or analysis. |
 
-Published source and compiled Rust binaries can still be analyzed and reverse engineered. What limits use is the
-license, access control over who sees the repository and who receives binaries, and keeping secrets out of anything you
-ship. Details and the measurement behind the path remapping: [docs/DISTRIBUTION.md](docs/DISTRIBUTION.md).
+Published source and compiled Rust binaries can still be analyzed and reverse engineered. Keep secrets out of
+anything you publish or ship. Details and the measurement behind the path remapping: [docs/DISTRIBUTION.md](docs/DISTRIBUTION.md).
 
 ## License
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/art/license-dark.svg">
   <img src="assets/art/license-light.svg" width="1280" height="409"
-       alt="License summary: public visibility is not permission to use the code; ask dummJo in writing; GitHub viewing and forking rights, mandatory legal rights and earlier MIT versions stay as described in LICENSE.">
+       alt="License summary: MIT License; you may use, copy, modify, distribute and sell the code; copies keep the copyright line of dummJo and the license text; no warranty; dependencies keep their own licenses.">
 </picture>
 
 [Light license SVG](assets/art/license-light.svg?raw=true) · [Dark license SVG](assets/art/license-dark.svg?raw=true)
 
-DummVinci Proprietary License (Written Permission Required), see `LICENSE`. Copyright (c) 2026 dummJo.
+MIT License, see `LICENSE`. Copyright (c) 2026 dummJo.
 
-- This repository being public does not make it open source. Any use, copy, modification, distribution or derivative
-  work needs prior written permission from dummJo that names the recipient, the scope and the period. Using,
-  downloading or forking the code, or no reply, is not permission. Requests can be refused without a reason.
-- To ask for permission, use the contact listed on the profile https://github.com/dummJo. Do not put confidential
-  data, personal data, prices or credentials in public issues or discussions.
-- Reverse engineering, decompiling or disassembling binaries built from it is not allowed, to the extent the law
-  permits such a restriction; rights that the law gives you and that cannot be waived by contract still apply.
-- Viewing and forking within GitHub as allowed by GitHub's Terms of Service is not taken away, and not extended.
-- Earlier versions: every commit before `0843b72` (the commit that introduced this proprietary license) contains the
-  MIT `LICENSE`; the last commit under MIT is `f7b2c2c`. Check it with `git merge-base --is-ancestor f7b2c2c 0843b72`
-  and `git log --format=%h -- LICENSE` (only `35a027b` and `0843b72` touch the file). MIT rights already received for
-  those commits, and the copies people already have, are not withdrawn, and the history is not rewritten. The
-  proprietary license applies to `0843b72` and later commits.
+- You may use, copy, modify, publish, distribute, sublicense and sell the code. Copies and substantial portions
+  must keep the copyright line and the license text. The software comes without warranty.
+- Programs created from Ferrule are under the MIT License by default and keep the line `Copyright (c) 2026 dummJo`.
+  Their authors may add a copyright line of their own. `cargo xtask license` and its tests fail if the line or the
+  license text is missing or changed.
 - Third-party dependencies (Cargo crates, GitHub Actions) keep their own licenses.
-- Programs created from Ferrule keep the source license (`LICENSE` is copied and `license-file` is
-  kept in `Cargo.toml`). The copyright holder line may be adjusted for a program; do not remove the written-permission
-  terms or switch to another license without a decision by dummJo. `cargo xtask license` and its tests
-  fail if the license drifts back to MIT.
+- History: commits up to `f7b2c2c` were MIT. Commits from `0843b72` until the change of 2026-12-26 carried a
+  proprietary license. The current version and later ones are MIT.
 
 ## Documents
 
 - [docs/NEW-PROGRAM.md](docs/NEW-PROGRAM.md): the generator, what it renames, its limits.
 - [docs/DISTRIBUTION.md](docs/DISTRIBUTION.md): what to ship, release settings, what they do not protect.
-- [Packaging checklist](docs/PROTECTION.md), [written permission](docs/PERMISSION.md) and [private reports](SECURITY.md).
+- [Packaging checklist](docs/PROTECTION.md) and [private reports](SECURITY.md).
 - [docs/KNOWN-ISSUES.md](docs/KNOWN-ISSUES.md): what is not fixed or not verified, and why.
 - [docs/TOOLS.md](docs/TOOLS.md): the two tracked developer tools, and Rattle (not used); read it before using them.
 - [docs/LANGUAGE-POLICY.md](docs/LANGUAGE-POLICY.md): the program is Rust, what the guard checks and misses, exceptions,

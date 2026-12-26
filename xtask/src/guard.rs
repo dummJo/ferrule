@@ -1,4 +1,4 @@
-// Copyright (c) 2026 dummJo / DummVinci. All rights reserved. See LICENSE and NOTICE.
+// Copyright (c) 2026 dummJo / DummVinci. MIT licensed, see LICENSE and NOTICE.
 //! Check that the program in `crates/` and the tooling in `xtask/` are Rust, and nothing else got in through the side
 //! door.
 //!

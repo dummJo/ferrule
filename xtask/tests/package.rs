@@ -1,4 +1,4 @@
-// Copyright (c) 2026 dummJo / DummVinci. All rights reserved. See LICENSE and NOTICE.
+// Copyright (c) 2026 dummJo / DummVinci. MIT licensed, see LICENSE and NOTICE.
 //! The packaging boundary, and a real release after extraction.
 #![allow(clippy::unwrap_used, reason = "a panic is how a test fails")]
 
@@ -271,7 +271,7 @@ fn blocked_content_at_the_end_of_a_long_document() {
     ] {
         let tree = Tree::new();
         let long = format!("{}\n{text}", "x".repeat(131_072));
-        fs::write(tree.root.join("docs/PERMISSION.md"), long).unwrap();
+        fs::write(tree.root.join("docs/PROTECTION.md"), long).unwrap();
         tree.refused(tree.assemble(), reason);
     }
     assert!(
@@ -451,7 +451,6 @@ fn extracted_release_runs() {
         "README.md",
         "SECURITY.md",
         "docs/PROTECTION.md",
-        "docs/PERMISSION.md",
     ];
     assert_eq!(
         policy

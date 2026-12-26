@@ -1,4 +1,4 @@
-// Copyright (c) 2026 dummJo / DummVinci. All rights reserved. See LICENSE and NOTICE.
+// Copyright (c) 2026 dummJo / DummVinci. MIT licensed, see LICENSE and NOTICE.
 //! The program generator. No network and no GitHub: the commands go to a recording fake.
 //!
 //! The slow end-to-end test needs cached Cargo dependencies and committed work:
@@ -88,15 +88,12 @@ fn crates_binary_and_lock_are_renamed() {
     ] {
         assert!(cli.contains(needle), "{needle}");
     }
-    assert!(read("crates/my-tool-core/Cargo.toml").contains("license-file.workspace = true"));
-    assert!(cli.contains("license-file.workspace = true"));
+    assert!(read("crates/my-tool-core/Cargo.toml").contains("license.workspace = true"));
+    assert!(cli.contains("license.workspace = true"));
     let workspace = read("Cargo.toml");
     assert!(workspace.contains("my-tool-core = { path = \"crates/my-tool-core\" }"));
     assert!(workspace.contains(&format!("https://github.com/{DEFAULT_OWNER}/my-tool")));
-    assert!(
-        workspace.contains("license-file = \"LICENSE\"")
-            && !workspace.contains("license = \"MIT\"")
-    );
+    assert!(workspace.contains("license = \"MIT\"") && !workspace.contains("license-file"));
     assert!(read("crates/my-tool-cli/src/main.rs").contains("my_tool_core::greet"));
     assert!(read("crates/my-tool-cli/tests/cli.rs").contains("CARGO_BIN_EXE_my-tool"));
     let lock = read("Cargo.lock");
@@ -152,7 +149,13 @@ fn tooling_is_kept_without_the_generator() {
     )));
     assert_eq!(guard::problems(&dest), [""; 0]);
     let readme = read_at(&dest, "README.md");
-    assert!(readme.starts_with("# my-tool\n") && readme.contains("Proprietary"));
+    assert!(
+        readme.starts_with("# my-tool\n")
+            && readme.contains(&format!(
+                "MIT License, see `LICENSE`. {}.",
+                license::COPYRIGHT_LINE
+            ))
+    );
     assert!(readme.contains("cargo xtask guard") && readme.contains("docs/LANGUAGE-POLICY.md"));
 }
 
@@ -161,15 +164,11 @@ fn license_and_provenance_are_kept() {
     let (_dir, dest) = renamed();
     assert_eq!(read_at(&dest, "LICENSE"), read("LICENSE"));
     assert_eq!(read_at(&dest, "NOTICE"), read("NOTICE"));
-    // Only the template is pinned to this holder; a program may adjust the line.
-    assert!(read("LICENSE").contains(concat!(
-        "Copyright ",
-        "(c) 2026 dummJo. All rights reserved."
-    )));
+    let line = format!("\n{}\n", license::COPYRIGHT_LINE);
+    assert!(read_at(&dest, "LICENSE").contains(&line));
     assert_eq!(license::problems(&dest), [""; 0]);
-    let header = re(
-        r"^// Copyright \(c\) \d{4} \S+ / DummVinci\. All rights reserved\. See LICENSE and NOTICE\.\n",
-    );
+    let header =
+        re(r"^// Copyright \(c\) \d{4} \S+ / DummVinci\. MIT licensed, see LICENSE and NOTICE\.\n");
     let sources: Vec<_> = files(&dest)
         .into_iter()
         .filter(|p| p.extension().is_some_and(|x| x == "rs"))
@@ -274,23 +273,21 @@ fn template_repository_is_named_consistently() {
 }
 
 #[test]
-fn another_holder_is_accepted_but_mit_is_not() {
+fn another_holder_may_be_added_but_the_author_stays() {
+    let line = license::COPYRIGHT_LINE;
+    let other = line.replace("2026 dummJo", "2027 Contoh Holder Lain");
     let (_dir, dest) = checkout();
-    replace(&dest, "LICENSE", "2026 dummJo.", "2027 Contoh Holder Lain.");
+    replace(&dest, "LICENSE", line, &format!("{line}\n{other}"));
     rename(&dest).unwrap();
     let (_dir, dest) = checkout();
-    write(
-        &dest,
-        "LICENSE",
-        "MIT License\n\nPermission is hereby granted, free of charge, ...\n",
-    );
-    refused(&dest, &["license policy violated", "MIT License"]);
+    replace(&dest, "LICENSE", line, &other);
+    refused(&dest, &["license policy violated", line]);
     let (_dir, dest) = checkout();
     replace(
         &dest,
         "Cargo.toml",
-        "license-file = \"LICENSE\"",
         "license = \"MIT\"",
+        "license = \"Apache-2.0\"",
     );
     refused(&dest, &["license policy violated", "license = \"MIT\""]);
 }
@@ -830,8 +827,12 @@ fn generated_program_passes_its_own_checks() {
     // Everything the new repository's CI runs, now that there is a commit to archive.
     let cargo = |args: &[&str]| succeed(&program, &build, &[&["cargo"], args].concat());
     cargo(&["test", "--workspace", "--all-features", "--locked"]);
-    let holder = "2027 Example Holder.";
-    replace(&program, "LICENSE", "2026 dummJo.", holder);
+    let author = license::COPYRIGHT_LINE;
+    let holders = format!(
+        "{author}\n{}",
+        author.replace("2026 dummJo", "2027 Example Holder")
+    );
+    replace(&program, "LICENSE", author, &holders);
     cargo(&["xtask", "license"]);
     cargo(&["xtask", "guard"]);
     let out = base.join("release");
@@ -847,7 +848,7 @@ fn generated_program_passes_its_own_checks() {
         .unwrap()
         .extract(&extracted)
         .unwrap();
-    assert!(read_at(&extracted, "LICENSE").contains(holder));
+    assert!(read_at(&extracted, "LICENSE").contains(&holders));
     let binary = format!("e2e-demo{}", std::env::consts::EXE_SUFFIX);
     let help = succeed(
         &extracted,

@@ -57,14 +57,13 @@ illustrations `assets/art/*.svg`, listed by name in `TEMPLATE_ONLY`. Text betwee
 the files that stay. Files you add under `assets/` yourself are not touched; folders left empty are removed. A program
 does not inherit the Ferrule name or logo; see `docs/BRANDING.md` for the naming rules. Kept: CI, `deny.toml`, the
 rest of `xtask/` with its tests, `upstream.json`, `docs/TOOLS.md`, `docs/KNOWN-ISSUES.md`, `docs/DISTRIBUTION.md`
-(without its Ferrule-specific section), and `LICENSE`: the DummVinci Proprietary License (Written Permission
-Required). The copyright holder line may be adjusted; do not remove the written-permission terms or switch to MIT or
-another license without a decision by dummJo.
+(without its Ferrule-specific section), and `LICENSE`: the MIT License with the line `Copyright (c) 2026 dummJo`. That
+line must stay. Add a copyright line of your own below it if you need one.
 
 After renaming, the generator fails if the word `starter` still appears anywhere except the generated README, and if the
-license policy is broken: `LICENSE` missing, MIT text (`MIT License`, `Permission is hereby granted`) in it, a missing
-key clause, `license = "MIT"` (or any SPDX `license =`) in a `Cargo.toml`, or `license-file` missing. The same check
-runs in the new repo's tests (`xtask/tests/license.rs`), so CI catches a later drift too.
+license policy is broken: `LICENSE` missing or not the unchanged MIT text, the line `Copyright (c) 2026 dummJo` missing
+from it, `license = "MIT"` missing from the root `Cargo.toml`, or a crate that does not inherit it. The same check runs
+in the new repo's tests (`xtask/tests/license.rs`), so CI catches a later change too.
 
 The generator also checks the renamed tree with `cargo xtask guard` before Cargo checks or local commit.
 `--skip-checks` skips Cargo and the commit, not the license or language guard. The new program keeps the guard, its
@@ -82,11 +81,9 @@ request remote creation it can run read-only GitHub preflight checks. Tests simu
 `--create-remote` and checks `isTemplate` before attempting creation. Ferrule is not a GitHub template repository and
 has no **Use this template** button. An explicit template request for Ferrule fails and points back to copy mode.
 Disabling the template flag only removes the shortcut: the code remains public and people can still clone or fork it.
-The button is not a license control, and access through GitHub is not a license grant.
 
 ## License of the new program
 
-The generator preserves `LICENSE` and its written-permission terms. See sections 5–8 for scope and exceptions,
-including GitHub platform rights, third-party terms and earlier versions published under MIT. The current proprietary
-license does not withdraw MIT rights for those earlier versions. Before distributing a program, see
+A new program is under the MIT License and keeps the line `Copyright (c) 2026 dummJo`, which the license requires in all
+copies. Anyone who receives the program may use, change and sell it. Before distributing a program, see
 [docs/DISTRIBUTION.md](DISTRIBUTION.md). Keep credentials, prices, client data and other private material out of Git.

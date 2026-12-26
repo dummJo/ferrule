@@ -1,9 +1,8 @@
 # Distribution controls and limits
 
 Public source can be viewed, cloned and forked. A recipient can still analyze a compiled binary. The
-[license](../LICENSE) sets legal terms, not a technical barrier. Section 1 requires prior written permission
-subject to sections 5 to 8. Section 4 prohibits reverse engineering to the extent permitted by applicable law.
-See [Requesting written permission](PERMISSION.md).
+[license](../LICENSE) is the MIT License: it allows use, copying, changes and sale, and requires copies to keep the
+copyright line and the license text.
 
 Control repository access and who receives the package. Never put secrets or private source in a public
 repository, including its history. Keep private source in a restricted repository, run logic that must remain

@@ -29,10 +29,10 @@ Rules of use:
 
 ## About text for the repository
 
-Description (142 characters):
+Description (108 characters):
 
 ```text
-Rust workspace starter for new programs: core and CLI crates, strict lints, CI. Public repo, proprietary license, written permission required.
+Rust workspace starter for new programs: core and CLI crates, strict lints, CI and a generator. MIT license.
 ```
 
 Website: leave empty.
@@ -40,11 +40,9 @@ Website: leave empty.
 Topics: `rust`, `cargo-workspace`, `cli`, `scaffolding`, `dummvinci`
 
 Ferrule is a public starter repository, not a GitHub template. Present the copy-based generator in the README; do not
-link to or advertise a template button. Turning off the button leaves public clone and fork available and does not
-change the license.
+link to or advertise a template button. Turning off the button leaves public clone and fork available.
 
-Wording that must not appear in the About box, topics, README or release notes: open source (except in the sentence
-"not open source"), free to use, MIT, community project, contributions welcome, Rust-only, secure, hardened,
+Wording that must not appear in the About box, topics, README or release notes: free to use, community project, contributions welcome, Rust-only, secure, hardened,
 production-ready, any claim that the code or binaries cannot be copied or analyzed, and any number (performance,
 users, stars) without a checked source.
 
