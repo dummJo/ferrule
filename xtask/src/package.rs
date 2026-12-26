@@ -175,6 +175,7 @@ impl Machine {
             ("workspace", "/workspace"),
             ("cargo_home", "/cargo"),
             ("sysroot", "/toolchain"),
+            ("target", "/target"),
         ]
         .iter()
         .filter_map(|(key, to)| Some((self.0.get(key)?, to)))
@@ -301,6 +302,17 @@ impl Plan {
 
     fn build(&self, machine: &Machine) -> Result<()> {
         let var = |name| env::var(name).ok();
+        // Build scripts write sources into the target directory, which can be outside of the workspace.
+        let mut machine = machine.clone();
+        if let Some(target) = self
+            .binaries
+            .values()
+            .find_map(|b| b.parent().and_then(Path::parent))
+        {
+            machine
+                .0
+                .insert("target", target.to_string_lossy().into_owned());
+        }
         let flags = machine.rustflags(
             var("CARGO_ENCODED_RUSTFLAGS").as_deref(),
             var("RUSTFLAGS").as_deref(),

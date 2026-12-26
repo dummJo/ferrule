@@ -35,6 +35,10 @@ impl Copy {
             "xtask",
         ];
         copy_checkout(dir.path(), &parts);
+        // A program may have approved exceptions of its own. The rules are tested without them; the test on this
+        // checkout covers the real files.
+        common::write(dir.path(), ALLOW_FILE, "");
+        common::write(dir.path(), "Cargo.lock", "version = 4\n");
         let krate = crates(dir.path()).remove(0);
         Self { dir, krate }
     }
