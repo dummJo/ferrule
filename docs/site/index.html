@@ -8,10 +8,10 @@
   <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1D150F">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
   <title>Ferrule by DummVinci</title>
-  <meta name="description" content="Ferrule by DummVinci is a Rust workspace starter with a core library, a command-line interface and a generator that starts a new program's local repository. Use requires prior written permission.">
+  <meta name="description" content="Ferrule by DummVinci is a Rust workspace starter with a core library, a command-line interface and a generator that starts a new program's local repository. MIT License.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Ferrule by DummVinci">
-  <meta property="og:description" content="A tidy Rust workspace for starting new programs. Public repository, proprietary license, written permission required.">
+  <meta property="og:description" content="A tidy Rust workspace for starting new programs. Public repository, MIT License.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='24' fill='%23F2E6CA'/%3E%3Cg fill='none' stroke='%23D97757' stroke-width='6' stroke-linecap='round'%3E%3Cpath d='M8 36 C26 36 32 55 52 55 H120'/%3E%3Cpath d='M8 64 H120'/%3E%3Cpath d='M8 92 C26 92 32 73 52 73 H120'/%3E%3C/g%3E%3Crect x='44' y='36' width='58' height='56' rx='10' fill='%233F7FB8'/%3E%3Crect x='36' y='44' width='14' height='40' rx='5' fill='%233F7FB8'/%3E%3C/svg%3E">
   <style>
     /* Ferrule by DummVinci. Codex theme: parchment and walnut, iron-gall ink, the brand mark as the only colour. */
@@ -131,7 +131,7 @@
     .action:active { transform: translateY(1px); }
     .action:focus-visible { outline-color: var(--link); }
 
-    .permission {
+    .terms {
       margin-top: 1.6rem;
       padding: 0.85rem 1rem;
       border: 1px solid var(--rule);
@@ -145,7 +145,7 @@
       text-wrap: balance;
     }
 
-    .permission strong { color: var(--ink); }
+    .terms strong { color: var(--ink); }
 
     .study { width: 100%; height: auto; max-width: 25rem; justify-self: center; overflow: visible; }
     .study .ink { fill: none; stroke: var(--ink); stroke-width: 2.2; }
@@ -276,9 +276,9 @@
         <p class="tagline">A tidy Rust workspace for starting new programs.</p>
         <div class="actions">
           <a class="action" href="#start">Start a new program</a>
-          <a href="#license">Read the license first</a>
+          <a href="#license">Read the license</a>
         </div>
-        <p class="permission">The repository is public so anyone can read it. <strong>It is not open source.</strong> You need prior written permission from dummJo to use Ferrule.</p>
+        <p class="terms"><strong>MIT License.</strong> You may use, change and share Ferrule. Copies keep the line Copyright (c) 2026 dummJo and the license text.</p>
       </div>
       <svg class="study" viewBox="0 0 400 400" role="img" aria-labelledby="study-title" aria-describedby="study-desc">
         <title id="study-title">Ferrule by DummVinci</title>
@@ -365,7 +365,7 @@
         </div>
         <div>
           <dt><code>cargo xtask license</code></dt>
-          <dd>The license guard checks the required clauses in <code>LICENSE</code> and the license settings in the Cargo manifests.</dd>
+          <dd>The license guard checks that <code>LICENSE</code> is the unchanged MIT text with the copyright line, and the license settings in the Cargo manifests.</dd>
         </div>
         <div>
           <dt><code>cargo xtask upstream</code></dt>
@@ -383,7 +383,7 @@
       <p>Programs made from Ferrule must be Rust programs. The tools and their tests are Rust too, in the separate crate <code>xtask/</code>, which is never shipped. The generator needs Git, Cargo with rustfmt and Clippy, and a configured Git author identity for the local commit.</p>
 
       <h3>Copy a local checkout (the default)</h3>
-      <p>With written permission, run these commands from the root of a Ferrule checkout. The name is lowercase kebab-case, starts with a letter and has at most 40 characters.</p>
+      <p>Run these commands from the root of a Ferrule checkout. The name is lowercase kebab-case, starts with a letter and has at most 40 characters.</p>
       <pre role="group" tabindex="0" aria-label="Preview, then create, a new program from the local checkout"><code>cargo xtask new my-tool --local-only --source-dir . --dry-run
 cargo xtask new my-tool --local-only --source-dir .</code></pre>
       <p>The dry run prints the plan. It clones nothing, creates no folder and runs no Cargo command.</p>
@@ -404,8 +404,8 @@ cargo xtask new my-tool --local-only --source-dir .</code></pre>
 
       <h3>GitHub repository creation is opt-in</h3>
       <p>The generator never pushes. <code>--create-remote</code> asks it to create an empty GitHub repository after the local commit and set it as <code>origin</code>. It needs a signed-in <code>gh</code> and a typed confirmation of <code>owner/name</code>.</p>
-      <p>Ferrule is public but is not a GitHub template repository, so there is no <strong>Use this template</strong> button. Cloning and forking remain available, as for any public repository. The button is a shortcut, not a license control. <code>--method template</code> is for another source that is already marked as a template, and it refuses Ferrule.</p>
-      <p>A new program does not inherit the Ferrule name, the mark or this page. It keeps <code>LICENSE</code> with its written-permission terms, and <code>NOTICE</code> with the source header lines that record authorship. See <code>docs/NEW-PROGRAM.md</code> for the full procedure.</p>
+      <p>Ferrule is public but is not a GitHub template repository, so there is no <strong>Use this template</strong> button. Cloning and forking remain available, as for any public repository. <code>--method template</code> is for another source that is already marked as a template, and it refuses Ferrule.</p>
+      <p>A new program does not inherit the Ferrule name, the mark or this page. It keeps <code>LICENSE</code> with the line Copyright (c) 2026 dummJo, and <code>NOTICE</code> with the source header lines that record authorship. See <code>docs/NEW-PROGRAM.md</code> for the full procedure.</p>
     </section>
 
     <section>
@@ -458,16 +458,15 @@ cargo xtask new my-tool --local-only --source-dir .</code></pre>
         <li><code>cargo xtask package</code> remaps the workspace, Cargo home and sysroot paths, scans the allowlisted files and writes a local ZIP. In a local measurement on Windows 11 with rustc 1.99.1 (<code>x86_64-pc-windows-msvc</code>), the executable held 46 occurrences of the home directory path before remapping and none after. Ten symbol-like strings remained. The scan can miss secrets and can flag harmless data. The checksums show that a package matches its list, not who made it, and no signed release exists yet (<code>docs/AUTHENTICITY.md</code>).</li>
         <li>For <code>git archive</code>, <code>.gitattributes</code> marks <code>.github/</code>, <code>AGENTS.md</code>, <code>CLAUDE.md</code> and <code>upstream.json</code> as <code>export-ignore</code>. That does not limit <code>git clone</code>, GitHub’s web view, the API or forks. Whether GitHub’s source ZIP and tarball downloads follow it is not verified.</li>
       </ul>
-      <p>What limits use is the license, control over who can see the repository and who receives binaries, and keeping secrets out of anything you ship. The measurement method and the release checklist are in <code>docs/DISTRIBUTION.md</code> and <code>docs/PROTECTION.md</code>.</p>
+      <p>Keep secrets out of anything you publish or ship. The measurement method and the release checklist are in <code>docs/DISTRIBUTION.md</code> and <code>docs/PROTECTION.md</code>.</p>
     </section>
 
     <section>
-      <h2 id="license">License and permission</h2>
-      <p>Ferrule is made by DummVinci for its own programs and for people to whom it has given written permission. Copyright (c) 2026 dummJo. The authoritative terms are in <code>LICENSE</code>, the <strong>DummVinci Proprietary License (Written Permission Required)</strong>.</p>
-      <p>Subject to sections 5 to 8 of <code>LICENSE</code>, any use, copying, modification, distribution or creation of derivative works requires prior written permission from dummJo. The permission must be signed or sent by dummJo and name the recipient, scope and period. Using, downloading, cloning or forking the code, the repository being public, or a missing reply is not permission, and dummJo may refuse a request without giving a reason. Use the contact details on the DummVinci profile to ask. <code>docs/PERMISSION.md</code> describes what a request should contain.</p>
-      <p>The license neither removes nor extends the rights to view and fork the repository within GitHub under GitHub’s Terms of Service. A fork does not grant permission to use the software outside GitHub.</p>
-      <p>The license prohibits reverse engineering to the extent applicable law allows. Rights that cannot be waived by contract remain intact. Third-party components keep their own licenses.</p>
-      <p>The proprietary license applies from commit <code>0843b72</code> onwards. Earlier commits through <code>f7b2c2c</code> and the copies already received remain under the MIT license for those versions. No rights already received for them are withdrawn.</p>
+      <h2 id="license">License</h2>
+      <p>Ferrule is made by DummVinci. Copyright (c) 2026 dummJo. It is under the <strong>MIT License</strong>; the terms are in <code>LICENSE</code>.</p>
+      <p>You may use, copy, modify, publish, distribute, sublicense and sell it. Copies and substantial portions must keep the copyright line and the license text. The software comes without warranty. Third-party components keep their own licenses.</p>
+      <p>Programs made with the generator are under the MIT License by default and keep the same copyright line. Their authors may add one of their own.</p>
+      <p>Commits through <code>f7b2c2c</code> were MIT. Commits from <code>0843b72</code> until the change of <time datetime="2026-12-26">2026-12-26</time> carried a proprietary license. The current version and later ones are MIT.</p>
     </section>
 
     <section>

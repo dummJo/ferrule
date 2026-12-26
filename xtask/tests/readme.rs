@@ -1,4 +1,4 @@
-// Copyright (c) 2026 dummJo / DummVinci. All rights reserved. See LICENSE and NOTICE.
+// Copyright (c) 2026 dummJo / DummVinci. MIT licensed, see LICENSE and NOTICE.
 //! `README.md` and `docs/BRANDING.md`: links resolve, claims stay inside what the repository proves.
 //!
 //! Removed from generated programs, whose README is generated.
@@ -95,29 +95,19 @@ fn no_claims_beyond_the_evidence() {
 }
 
 #[test]
-fn open_source_and_mit_only_as_denial_and_history() {
-    let text = readme();
-    for found in re("(?i)open[- ]source").find_iter(&text) {
-        let before = &text[..found.start()];
-        let line = &before[before.rfind('\n').unwrap_or(0)..];
-        assert!(line.to_lowercase().contains("not"), "{line}");
-    }
-    assert!(!re(r"\bMIT\b").is_match(&text.replace(&section("License"), "")));
-}
-
-#[test]
-fn license_section_keeps_the_boundary_and_the_contact() {
+fn license_section_states_mit_the_holder_and_the_history() {
     let license = flat(&section("License"));
     for needle in [
-        "DummVinci Proprietary License (Written Permission Required)",
-        "does not make it open source",
-        "prior written permission",
-        "https://github.com/dummJo",
-        "the last commit under MIT is `f7b2c2c`",
-        "are not withdrawn",
+        "MIT License, see `LICENSE`.",
+        xtask::license::COPYRIGHT_LINE,
+        "must keep the copyright line",
+        "`0843b72`",
+        "keep their own licenses",
     ] {
         assert!(license.contains(needle), "{needle}");
     }
+    assert!(readme().contains("![License: MIT](https://img.shields.io/badge/license-MIT-"));
+    assert!(!re("(?i)written permission").is_match(&readme()));
 }
 
 #[test]
@@ -254,7 +244,7 @@ fn listed_documents_exist() {
     for path in all(r"\]\((docs/[\w.-]+\.md)\)", &documents) {
         assert!(root().join(&path).is_file(), "{path}");
     }
-    for path in ["SECURITY.md", "docs/PERMISSION.md", "docs/PROTECTION.md"] {
+    for path in ["SECURITY.md", "docs/PROTECTION.md"] {
         assert!(
             documents.contains(&format!("]({path})")) && root().join(path).is_file(),
             "{path}"
@@ -271,8 +261,7 @@ fn about_text_fits_github() {
     let text = &about[2];
     assert_eq!(text.chars().count(), about[1].parse::<usize>().unwrap());
     assert!(text.chars().count() <= 350, "longer than GitHub allows");
-    assert!(text.contains("proprietary license") && text.contains("written permission required"));
-    assert!(!re(r"(?i)open[- ]source|\bMIT\b|free").is_match(text));
+    assert!(text.contains("MIT license"));
 }
 
 #[test]
@@ -280,17 +269,7 @@ fn topics_and_tagline() {
     let branding = read("docs/BRANDING.md");
     let topics = all("`([^`]+)`", &all("Topics: (.+)", &branding)[0]);
     assert!(topics.iter().any(|t| t == "scaffolding"));
-    for banned in [
-        "mit",
-        "open-source",
-        "opensource",
-        "free",
-        "foss",
-        "oss",
-        "project-template",
-    ] {
-        assert!(!topics.iter().any(|t| t == banned), "{banned}");
-    }
+    assert!(!topics.iter().any(|t| t == "project-template"));
     let tagline = &all(r"\| Tagline \| (.+) \|", &branding)[0];
     assert!(readme().contains(&format!("\n{tagline}\n")));
 }

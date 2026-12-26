@@ -25,7 +25,7 @@ and no stated terms of use. None was invented. The README footer is a text credi
 
 ## README flow picture stops at the checks
 
-`assets/art/flow-*.svg` shows permission, checkout, CLI, local checks and CI. It does not draw the generator. The
+`assets/art/flow-*.svg` shows cloning, checkout, CLI, local checks and CI. It does not draw the generator. The
 generator flow is the text diagram under "Start a new program". The pictures are static, and their text is small on a
 phone: each has a full-size link and a text equivalent next to it.
 
