@@ -1,4 +1,4 @@
-// Copyright (c) 2026 dummJo / DummVinci. All rights reserved. See LICENSE and NOTICE.
+// Copyright (c) 2026 dummJo / DummVinci. MIT licensed, see LICENSE and NOTICE.
 //! The visible authorship of Ferrule: `NOTICE`, Cargo authors, source headers and the README credit.
 //!
 //! Year and holder are read from `LICENSE`, not repeated here. Removed from generated programs, which keep `NOTICE`
@@ -25,25 +25,23 @@ fn email() -> Regex {
 }
 
 fn license_year_and_holder() -> (String, String) {
-    let line = re(r"(?m)^Copyright \(c\) (\d{4}) (\S+)\. All rights reserved\.$");
+    let line = re(r"(?m)^Copyright \(c\) (\d{4}) (\S+)$");
     let license = read("LICENSE");
     let found = line.captures(&license).unwrap();
     (found[1].to_owned(), found[2].to_owned())
 }
 
 #[test]
-fn notice_credits_the_holder_and_grants_nothing() {
+fn notice_credits_the_holder_and_points_to_the_license() {
     let (year, holder) = license_year_and_holder();
     let text = read("NOTICE");
     assert!(text.starts_with("Ferrule by DummVinci\n"));
-    assert!(text.contains(&format!(
-        "\n{COPYRIGHT} {year} {holder}. All rights reserved.\n"
-    )));
+    assert!(text.contains(&format!("\n{COPYRIGHT} {year} {holder}\n")));
     for needle in [
         &format!("{holder} / {BRAND}"),
         PROFILE,
         "LICENSE",
-        "grants no permission",
+        "the MIT License",
     ] {
         assert!(text.contains(needle), "{needle}");
     }
@@ -104,7 +102,7 @@ fn cargo_authors_are_the_public_name_only() {
 fn every_source_starts_with_the_header() {
     let (year, holder) = license_year_and_holder();
     let header = format!(
-        "// {COPYRIGHT} {year} {holder} / {BRAND}. All rights reserved. See LICENSE and NOTICE.\n"
+        "// {COPYRIGHT} {year} {holder} / {BRAND}. MIT licensed, see LICENSE and NOTICE.\n"
     );
     let sources: Vec<_> = files(&root())
         .into_iter()

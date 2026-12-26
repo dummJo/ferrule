@@ -1,4 +1,4 @@
-// Copyright (c) 2026 dummJo / DummVinci. All rights reserved. See LICENSE and NOTICE.
+// Copyright (c) 2026 dummJo / DummVinci. MIT licensed, see LICENSE and NOTICE.
 //! Generate a program from Ferrule, with a fresh local Git history by default.
 //!
 //! Copies start from committed files, preserve `LICENSE`, and run the license and language guards plus the Cargo
@@ -363,13 +363,13 @@ written approval from the copyright holder and goes into `rust-guard-allow.toml`
 
 ## License
 
-Proprietary: DummVinci Proprietary License (Written Permission Required), see `LICENSE`. Any use needs prior written
-permission from the copyright holder; ask through the contact listed on https://github.com/dummJo, and do not put
-confidential data in public issues. A public repository is visible, not open source. Third-party dependencies keep
-their own licenses. `cargo xtask license` (also run by the tests) fails if the license drifts to MIT.
+MIT License, see `LICENSE`. {author}. Every copy must keep that copyright line and the license text;
+add a line for your own copyright below it if you need one. `cargo xtask license` (also run by the tests) fails if the
+line or the text is missing. Third-party dependencies keep their own licenses.
 
 Created from `{template}`.
-"#
+"#,
+        author = license::COPYRIGHT_LINE,
     )
 }
 

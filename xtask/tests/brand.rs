@@ -1,4 +1,4 @@
-// Copyright (c) 2026 dummJo / DummVinci. All rights reserved. See LICENSE and NOTICE.
+// Copyright (c) 2026 dummJo / DummVinci. MIT licensed, see LICENSE and NOTICE.
 //! The mark and the README illustrations: well-formed, static, self-contained and described.
 //!
 //! Removed from generated programs together with the images.
@@ -246,22 +246,11 @@ fn art_is_static_and_described() {
 #[test]
 fn art_makes_no_claims_the_repository_cannot_back() {
     let banned = re(
-        r"(?i)open[- ]source|\bMIT\b|rust-only|unbreakable|cannot be (?:copied|analy[sz]ed)|secure|hardened|python|\.py\b",
+        r"(?i)written permission|proprietary|rust-only|unbreakable|cannot be (?:copied|analy[sz]ed)|secure|hardened|python|\.py\b",
     );
-    // Denials and facts that may stay.
-    let allowed =
-        re(r"(?i)open[- ]source license|not an open-source|prior\s+MIT|MIT versions|earlier MIT");
     for path in art() {
         let text = read(&path);
-        for found in banned.find_iter(&text) {
-            let before: String = text[..found.start()].chars().rev().take(30).collect();
-            let before: String = before.chars().rev().collect();
-            let context: String = before
-                + &text[found.start()..]
-                    .chars()
-                    .take(found.len() + 40)
-                    .collect::<String>();
-            assert!(allowed.is_match(&context), "{path}: {context}");
-        }
+        let found = banned.find(&text).map(|m| m.as_str());
+        assert_eq!(found, None, "{path}");
     }
 }

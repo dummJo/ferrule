@@ -1,10 +1,9 @@
-// Copyright (c) 2026 dummJo / DummVinci. All rights reserved. See LICENSE and NOTICE.
-//! Check that this workspace keeps the proprietary license and has not slipped back to MIT.
+// Copyright (c) 2026 dummJo / DummVinci. MIT licensed, see LICENSE and NOTICE.
+//! Check that this workspace keeps the MIT License and the copyright line of its author.
 //!
-//! Checked: `LICENSE` exists, is the `DummVinci` Proprietary License, holds its key clauses and no MIT text; the root
-//! manifest uses `license-file = "LICENSE"` and no SPDX `license = ...`; every crate inherits it.
-//!
-//! Changing the license away from this one needs a decision by dummJo; do not "fix" this check to allow MIT.
+//! Checked: `LICENSE` is the unchanged MIT text and holds the line in [`COPYRIGHT_LINE`]; the root manifest says
+//! `license = "MIT"`; every crate inherits it. The MIT License requires every copy to keep that line, so a program
+//! made from this workspace keeps it too. Its author may add a copyright line of their own next to it.
 
 use std::fs;
 use std::path::Path;
@@ -15,72 +14,64 @@ use regex::Regex;
 use crate::util::{crate_directories, literal_regex, relative};
 
 /// First line of `LICENSE`.
-pub const TITLE: &str = "DummVinci Proprietary License (Written Permission Required)";
+pub const TITLE: &str = "MIT License";
 
-/// (what, phrase) pairs; the phrases are matched case-insensitively against `LICENSE`.
-pub const KEY_CLAUSES: [(&str, &str); 9] = [
-    ("written permission", "prior written permission"),
-    ("no implied permission", "no permission is implied"),
-    (
-        "reverse engineering",
-        "reverse engineer, decompile, disassemble",
-    ),
-    (
-        "mandatory law exception",
-        "cannot be waived or restricted by contract",
-    ),
-    ("GitHub platform rights", "github's terms of service"),
-    ("third-party licenses", "third-party components"),
-    ("prior versions", "prior versions"),
-    ("termination", "ends automatically"),
-    ("no warranty", "without warranty of any kind"),
+/// The line that `LICENSE` must hold here and in every program made from this workspace.
+pub const COPYRIGHT_LINE: &str = concat!("Copyright", " (c) 2026 dummJo");
+
+/// The paragraphs of the MIT License after the copyright lines, compared without regard to line breaks.
+pub const TERMS: [&str; 3] = [
+    "Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated \
+     documentation files (the \"Software\"), to deal in the Software without restriction, including without \
+     limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the \
+     Software, and to permit persons to whom the Software is furnished to do so, subject to the following \
+     conditions:",
+    "The above copyright notice and this permission notice shall be included in all copies or substantial portions \
+     of the Software.",
+    "THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED \
+     TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL \
+     THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF \
+     CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER \
+     DEALINGS IN THE SOFTWARE.",
 ];
 
-const MIT_MARKERS: [&str; 2] = ["MIT License", "Permission is hereby granted"];
-
-static SPDX: LazyLock<Regex> = LazyLock::new(|| literal_regex(r"(?m)^\s*license\s*="));
-static SPDX_MIT: LazyLock<Regex> =
-    LazyLock::new(|| literal_regex(r#"(?m)^\s*license\s*=\s*"MIT""#));
-static WORKSPACE_FILE: LazyLock<Regex> =
-    LazyLock::new(|| literal_regex(r#"(?m)^\s*license-file\s*=\s*"LICENSE"\s*$"#));
-static CRATE_FILE: LazyLock<Regex> =
-    LazyLock::new(|| literal_regex(r"(?m)^\s*license-file\.workspace\s*=\s*true\s*$"));
+static WORKSPACE: LazyLock<Regex> =
+    LazyLock::new(|| literal_regex(r#"(?m)^\s*license\s*=\s*"MIT"\s*$"#));
+static MEMBER: LazyLock<Regex> =
+    LazyLock::new(|| literal_regex(r"(?m)^\s*license\.workspace\s*=\s*true\s*$"));
+static LICENSE_FILE: LazyLock<Regex> = LazyLock::new(|| literal_regex(r"(?m)^\s*license-file\b"));
 
 fn text_problems(text: &str, out: &mut Vec<String>) {
-    // Clauses may wrap across lines.
-    let flat = text.split_whitespace().collect::<Vec<_>>().join(" ");
-    for marker in MIT_MARKERS.iter().filter(|m| flat.contains(**m)) {
-        out.push(format!("LICENSE contains MIT text: '{marker}'"));
-    }
-    if !flat.starts_with(TITLE) {
+    let mut lines = text.lines().map(str::trim_end);
+    if lines.next() != Some(TITLE) {
         out.push(format!("LICENSE does not start with the title '{TITLE}'"));
     }
-    let low = flat.to_lowercase();
-    for (what, phrase) in KEY_CLAUSES
+    let (holders, rest): (Vec<_>, Vec<_>) = lines.partition(|l| l.starts_with("Copyright "));
+    if !holders.contains(&COPYRIGHT_LINE) {
+        out.push(format!("LICENSE is missing the line '{COPYRIGHT_LINE}'"));
+    }
+    if !rest
         .iter()
-        .filter(|(_, phrase)| !low.contains(phrase))
+        .flat_map(|l| l.split_whitespace())
+        .eq(TERMS.iter().flat_map(|t| t.split_whitespace()))
     {
-        out.push(format!("LICENSE is missing the {what} clause ('{phrase}')"));
+        out.push("LICENSE does not hold the unchanged MIT text".into());
     }
 }
 
 fn manifest_problems(rel: &str, text: &str, workspace: bool, out: &mut Vec<String>) {
-    if SPDX_MIT.is_match(text) {
+    if LICENSE_FILE.is_match(text) {
         out.push(format!(
-            "{rel}: license = \"MIT\" is not allowed; use license-file"
-        ));
-    } else if SPDX.is_match(text) {
-        out.push(format!(
-            "{rel}: SPDX `license = ...` is not allowed; use license-file"
+            "{rel}: license-file is not allowed; use license = \"MIT\""
         ));
     }
-    if workspace && !WORKSPACE_FILE.is_match(text) {
+    if workspace && !WORKSPACE.is_match(text) {
         out.push(format!(
-            "{rel}: [workspace.package] needs license-file = \"LICENSE\""
+            "{rel}: [workspace.package] needs license = \"MIT\""
         ));
     }
-    if !workspace && !CRATE_FILE.is_match(text) {
-        out.push(format!("{rel}: needs license-file.workspace = true"));
+    if !workspace && !MEMBER.is_match(text) {
+        out.push(format!("{rel}: needs license.workspace = true"));
     }
 }
 

@@ -6,8 +6,7 @@ This page separates two questions that are often mixed up:
    trusted copy of the signer's key fingerprint.
 2. **Integrity.** Is this package byte for byte what was built? `SHA256SUMS` can answer this, and nothing more.
 
-Neither check grants permission to use the software. Use, copying and modification still need written permission under
-[`LICENSE`](../LICENSE) and [PERMISSION.md](PERMISSION.md). Neither check stops anyone from copying or analyzing a
+Neither check changes the terms of use, which are in [`LICENSE`](../LICENSE) (MIT). Neither check stops anyone from copying or analyzing a
 build, which [PROTECTION.md](PROTECTION.md) covers.
 
 ## Status on 2026-12-20: signed releases are not active
@@ -54,7 +53,7 @@ fingerprint is not enough.
 
 These commands have **not been run**: no signed tag exists yet, so there is nothing to verify.
 
-Commits before the first signed tag, including every commit under the earlier MIT license (up to `f7b2c2c`), carry no
+Commits before the first signed tag, including every commit so far, carry no
 author signature and cannot be authenticated this way.
 
 ## Layer 2: package integrity (`SHA256SUMS`)
@@ -126,6 +125,6 @@ Tags signed with the old key then stay valid only for the period before the expo
 ## What this does not do
 
 - It does not stop copying, analysis or reverse engineering of the source or of a binary.
-- It does not give permission to use the software; only written permission under `LICENSE` does.
+- It does not change the terms of use; those are in `LICENSE`.
 - It does not prove the code is free of defects or vulnerabilities, only who signed which bytes.
 - It authenticates nothing until the author completes the plan above.
