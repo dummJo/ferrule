@@ -46,8 +46,8 @@ PDB. Keep PDBs, dSYM bundles, debug files, linker maps and Cargo intermediates o
 Thin LTO and one code generation unit affect optimization. `panic = "abort"` terminates on panic rather than
 unwinding. These settings do not control access.
 
-The build maps the workspace, `CARGO_HOME` (default: `.cargo` under the home directory) and `rustc --print sysroot`
-to `/workspace`, `/cargo` and `/toolchain`. The tool computes the prefixes at runtime and appends
+The build maps the workspace, `CARGO_HOME` (default: `.cargo` under the home directory), `rustc --print sysroot` and
+the target directory to `/workspace`, `/cargo`, `/toolchain` and `/target`. The tool computes the prefixes at runtime and appends
 `--remap-path-prefix` options to `RUSTFLAGS`, including both slash styles on Windows. It uses
 `CARGO_ENCODED_RUSTFLAGS` for paths with spaces or an existing encoded flag list. Environment flags take
 precedence over Cargo configuration flags. Remapping does not cover every path a linker or build script can add.

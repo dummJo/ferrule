@@ -400,6 +400,11 @@ fn flags_keep_existing_options_and_spaces() {
             "{map} not in {flags:?}"
         );
     }
+    // Sources that build scripts generate are in the target directory, wherever that is.
+    let mut outside = machine.clone();
+    outside.0.insert("target", r"C:\Users\ubuntu\out".into());
+    let flags = split(outside.rustflags(None, None));
+    assert!(flags.contains(&r"--remap-path-prefix=C:\Users\ubuntu\out=/target".to_owned()));
     // rustc uses the last match, so a nested path must come after its parent.
     machine
         .0
