@@ -5,7 +5,7 @@
       "repo": "erkamyaman/rust-anything",
       "kind": "crates",
       "crate": "rust-anything",
-      "pinned": "6.3.0",
+      "pinned": "6.4.0",
       "license": "MIT",
       "install": "cargo install rust-anything --locked",
       "local_cmd": [
